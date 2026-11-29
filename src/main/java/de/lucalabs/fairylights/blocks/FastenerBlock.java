@@ -141,6 +141,8 @@ public final class FastenerBlock extends DirectionalBlock implements EntityBlock
         final BlockState attachedState = world.getBlockState(attachedPos);
         return attachedState.is(BlockTags.LEAVES)
                 || attachedState.isFaceSturdy(world, attachedPos, facing)
+                || attachedState.is(BlockTags.SLABS)
+                || attachedState.is(BlockTags.STAIRS)
                 || facing == Direction.UP && attachedState.is(BlockTags.WALLS);
     }
 
