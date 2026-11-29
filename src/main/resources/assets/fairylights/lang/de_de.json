@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "Hersteller: %1$s",
     "commands.jingler.device.description": "Beschreibung: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Es werde Licht",
-    "tutorial.fairylights.craft_hanging_lights.description": "Stelle eine Lichterkette her. Das Rezeptbuch hilft dir"
+    "tutorial.fairylights.craft_hanging_lights.description": "Stelle eine Lichterkette her. Das Rezeptbuch hilft dir",
+    "fairylights.pattern.steady": "Dauerlicht",
+    "fairylights.pattern.chase": "Lauflicht",
+    "fairylights.pattern.alternate": "Wechsel",
+    "fairylights.pattern.rainbow": "Regenbogen",
+    "fairylights.pattern.festive": "Festlich"
 }

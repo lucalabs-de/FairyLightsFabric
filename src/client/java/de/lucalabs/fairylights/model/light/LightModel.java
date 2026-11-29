@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.lucalabs.fairylights.feature.light.Light;
 import de.lucalabs.fairylights.feature.light.LightBehavior;
+import de.lucalabs.fairylights.feature.light.LightPattern;
+import net.minecraft.util.Util;
 import de.lucalabs.fairylights.util.BoxBuilder;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
@@ -27,6 +29,10 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
     protected final ModelPart unlit;
 
     protected float brightness = 1.0F;
+    private float savedBrightness;
+    private float savedRed;
+    private float savedGreen;
+    private float savedBlue;
     private int lightLevel = LightVariant.MAX_LIGHT_LEVEL;
     protected float red = 1.0F;
     protected float green = 1.0F;
@@ -108,6 +114,28 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
     public void animate(final Light<?> light, final T behavior, final float delta) {
         this.powered = light.isPowered();
         this.lightLevel = light.getVariant().getLightLevel();
+    }
+
+    public void applyPattern(final LightPattern pattern, final int index) {
+        this.savedBrightness = this.brightness;
+        this.savedRed = this.red;
+        this.savedGreen = this.green;
+        this.savedBlue = this.blue;
+        final float seconds = Util.getMillis() / 1000.0F;
+        this.brightness *= pattern.brightness(index, seconds);
+        final int color = pattern.color(index, seconds);
+        if (color != LightPattern.KEEP_COLOR) {
+            this.red = (color >> 16 & 0xFF) / 255.0F;
+            this.green = (color >> 8 & 0xFF) / 255.0F;
+            this.blue = (color & 0xFF) / 255.0F;
+        }
+    }
+
+    public void resetPattern() {
+        this.brightness = this.savedBrightness;
+        this.red = this.savedRed;
+        this.green = this.savedGreen;
+        this.blue = this.savedBlue;
     }
 
     public void renderToBuffer(

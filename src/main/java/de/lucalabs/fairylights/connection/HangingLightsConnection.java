@@ -6,6 +6,7 @@ import de.lucalabs.fairylights.fastener.Fastener;
 import de.lucalabs.fairylights.feature.FeatureType;
 import de.lucalabs.fairylights.feature.light.Light;
 import de.lucalabs.fairylights.feature.light.LightBehavior;
+import de.lucalabs.fairylights.feature.light.LightPattern;
 import de.lucalabs.fairylights.items.HangingLightsConnectionItem;
 import de.lucalabs.fairylights.items.LightVariant;
 import de.lucalabs.fairylights.items.SimpleLightVariant;
@@ -20,11 +21,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -43,6 +46,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
     private StringType string;
     private List<ItemStack> pattern;
     private boolean isOn = true;
+    private LightPattern lightPattern = LightPattern.STEADY;
     private int lightUpdateTime = (int) (Math.random() * LIGHT_UPDATE_WAIT / 2);
 
     private int lightUpdateIndex;
@@ -70,6 +74,15 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
             final int feature,
             final ItemStack heldStack,
             final InteractionHand hand) {
+
+        if (heldStack.is(Items.REDSTONE)) {
+            this.lightPattern = this.lightPattern.next();
+            this.applyPattern();
+            this.computeCatenary();
+            this.world.playSound(null, hit.x, hit.y, hit.z, FairyLightSounds.FEATURE_COLOR_CHANGE, SoundSource.BLOCKS, 1, 1);
+            player.sendOverlayMessage(Component.translatable("fairylights.pattern." + this.lightPattern.getName()));
+            return true;
+        }
 
         if (featureType == FEATURE && DyeableItem.applyDye(this.pattern, feature, heldStack, player)) {
             this.computeCatenary();
@@ -200,6 +213,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
 
     @Override
     protected void onAfterUpdateFeatures() {
+        this.applyPattern();
         final boolean on = !this.isDynamic() && this.isOn;
         for (final Light<?> light : this.features) {
             light.power(on, this.isDynamic() || this.prevCatenary == null);
@@ -209,6 +223,12 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
         while (oldIter.hasNext()) {
             this.removeLight(oldIter.next());
             oldIter.remove();
+        }
+    }
+
+    private void applyPattern() {
+        for (final Light<?> light : this.features) {
+            light.setPattern(this.lightPattern);
         }
     }
 
@@ -235,6 +255,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
     public CompoundTag serialize() {
         final CompoundTag compound = super.serialize();
         compound.putBoolean("isOn", this.isOn);
+        compound.putString("lightPattern", this.lightPattern.getName());
         final ListTag litBlocks = new ListTag();
         for (final BlockPos litBlock : this.litBlocks) {
             final CompoundTag litBlockTag = new CompoundTag();
@@ -249,6 +270,8 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
     public void deserialize(final CompoundTag compound) {
         super.deserialize(compound);
         this.isOn = compound.getBooleanOr("isOn", false);
+        this.lightPattern = LightPattern.byName(compound.getStringOr("lightPattern", ""));
+        this.applyPattern();
         this.litBlocks.clear();
         final ListTag litBlocks = compound.getListOrEmpty("litBlocks");
         for (int i = 0; i < litBlocks.size(); i++) {

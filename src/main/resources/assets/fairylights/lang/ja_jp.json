@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "ベンダー: %1$s",
     "commands.jingler.device.description": "説明: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "灯りをともそう",
-    "tutorial.fairylights.craft_hanging_lights.description": "ハンギングライトを作ろう。レシピブックが役立ちます"
+    "tutorial.fairylights.craft_hanging_lights.description": "ハンギングライトを作ろう。レシピブックが役立ちます",
+    "fairylights.pattern.steady": "固定",
+    "fairylights.pattern.chase": "チェイス",
+    "fairylights.pattern.alternate": "交互",
+    "fairylights.pattern.rainbow": "レインボー",
+    "fairylights.pattern.festive": "お祝い"
 }

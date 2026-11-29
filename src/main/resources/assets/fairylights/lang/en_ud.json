@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "%1$s :ɹopuǝΛ",
     "commands.jingler.device.description": "%1$s :uoᴉʇdᴉɹɔsǝp",
     "tutorial.fairylights.craft_hanging_lights.title": "dn ʇᴉ ʇɥƃᴉ˥",
-    "tutorial.fairylights.craft_hanging_lights.description": "dlǝɥ uɐɔ ʞooq ǝdᴉɔǝɹ ǝɥ┴ ˙sʇɥƃᴉl ƃuᴉƃuɐɥ ʇɟɐɹƆ"
+    "tutorial.fairylights.craft_hanging_lights.description": "dlǝɥ uɐɔ ʞooq ǝdᴉɔǝɹ ǝɥ┴ ˙sʇɥƃᴉl ƃuᴉƃuɐɥ ʇɟɐɹƆ",
+    "fairylights.pattern.steady": "Steady",
+    "fairylights.pattern.chase": "Chase",
+    "fairylights.pattern.alternate": "Alternate",
+    "fairylights.pattern.rainbow": "Rainbow",
+    "fairylights.pattern.festive": "Festive"
 }

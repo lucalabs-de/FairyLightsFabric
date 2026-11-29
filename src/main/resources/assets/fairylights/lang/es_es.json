@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "Fabricante: %1$s",
     "commands.jingler.device.description": "Descripción: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Ilumina el ambiente",
-    "tutorial.fairylights.craft_hanging_lights.description": "Fabrica luces colgantes. El libro de recetas puede ayudarte"
+    "tutorial.fairylights.craft_hanging_lights.description": "Fabrica luces colgantes. El libro de recetas puede ayudarte",
+    "fairylights.pattern.steady": "Constante",
+    "fairylights.pattern.chase": "Persecución",
+    "fairylights.pattern.alternate": "Alterno",
+    "fairylights.pattern.rainbow": "Arcoíris",
+    "fairylights.pattern.festive": "Festivo"
 }

@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "Üretici: %1$s",
     "commands.jingler.device.description": "Açıklama: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Işıkları yak",
-    "tutorial.fairylights.craft_hanging_lights.description": "Asılı ışıklar yap. Tarif kitabı yardımcı olabilir"
+    "tutorial.fairylights.craft_hanging_lights.description": "Asılı ışıklar yap. Tarif kitabı yardımcı olabilir",
+    "fairylights.pattern.steady": "Steady",
+    "fairylights.pattern.chase": "Chase",
+    "fairylights.pattern.alternate": "Alternate",
+    "fairylights.pattern.rainbow": "Rainbow",
+    "fairylights.pattern.festive": "Festive"
 }

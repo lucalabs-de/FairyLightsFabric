@@ -22,6 +22,7 @@ public final class Light<T extends LightBehavior> extends HangingFeature {
     private int tick;
 
     private boolean powered;
+    private LightPattern pattern = LightPattern.STEADY;
 
     public Light(final int index, final Vec3 point, final float yaw, final float pitch, final ItemStack item, final LightVariant<T> variant, final float descent) {
         super(index, point, yaw, pitch, 0.0F, descent);
@@ -57,6 +58,14 @@ public final class Light<T extends LightBehavior> extends HangingFeature {
     public void power(final boolean powered, final boolean now) {
         this.behavior.power(powered, now, this);
         this.powered = powered;
+    }
+
+    public LightPattern getPattern() {
+        return this.pattern;
+    }
+
+    public void setPattern(final LightPattern pattern) {
+        this.pattern = pattern;
     }
 
     public boolean isPowered() {

@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "Vendor: %1$s",
     "commands.jingler.device.description": "Description: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Light it up",
-    "tutorial.fairylights.craft_hanging_lights.description": "Craft hangin lightz. Recipe book can help"
+    "tutorial.fairylights.craft_hanging_lights.description": "Craft hangin lightz. Recipe book can help",
+    "fairylights.pattern.steady": "Steady",
+    "fairylights.pattern.chase": "Chase",
+    "fairylights.pattern.alternate": "Alternate",
+    "fairylights.pattern.rainbow": "Rainbow",
+    "fairylights.pattern.festive": "Festive"
 }

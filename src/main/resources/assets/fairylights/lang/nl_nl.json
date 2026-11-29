@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "Fabrikant: %1$s",
     "commands.jingler.device.description": "Beschrijving: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Maak het gezellig",
-    "tutorial.fairylights.craft_hanging_lights.description": "Maak een lichtsnoer. Het receptenboek kan helpen"
+    "tutorial.fairylights.craft_hanging_lights.description": "Maak een lichtsnoer. Het receptenboek kan helpen",
+    "fairylights.pattern.steady": "Vast",
+    "fairylights.pattern.chase": "Achtervolging",
+    "fairylights.pattern.alternate": "Afwisselend",
+    "fairylights.pattern.rainbow": "Regenboog",
+    "fairylights.pattern.festive": "Feestelijk"
 }

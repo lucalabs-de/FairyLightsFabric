@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "Fabricant : %1$s",
     "commands.jingler.device.description": "Description : %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Illuminez tout",
-    "tutorial.fairylights.craft_hanging_lights.description": "Fabriquez une guirlande lumineuse. Le livre de recettes peut vous aider"
+    "tutorial.fairylights.craft_hanging_lights.description": "Fabriquez une guirlande lumineuse. Le livre de recettes peut vous aider",
+    "fairylights.pattern.steady": "Fixe",
+    "fairylights.pattern.chase": "Poursuite",
+    "fairylights.pattern.alternate": "Alterné",
+    "fairylights.pattern.rainbow": "Arc-en-ciel",
+    "fairylights.pattern.festive": "Festif"
 }

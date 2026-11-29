@@ -83,5 +83,10 @@
     "commands.jingler.device.vendor": "厂商：%1$s",
     "commands.jingler.device.description": "描述：%1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "点亮世界",
-    "tutorial.fairylights.craft_hanging_lights.description": "制作悬挂灯串。配方书能帮上忙"
+    "tutorial.fairylights.craft_hanging_lights.description": "制作悬挂灯串。配方书能帮上忙",
+    "fairylights.pattern.steady": "常亮",
+    "fairylights.pattern.chase": "流水",
+    "fairylights.pattern.alternate": "交替",
+    "fairylights.pattern.rainbow": "彩虹",
+    "fairylights.pattern.festive": "节日"
 }
