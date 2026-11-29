@@ -10,10 +10,10 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.recipe.RecipeManager;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.stream.Collectors;
@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 public class FairyLightJeiPlugin implements IModPlugin {
 
     @Override
-    public @NotNull Identifier getPluginUid() {
-        return new Identifier(FairyLights.ID, "plugin");
+    public @NotNull ResourceLocation getPluginUid() {
+        return new ResourceLocation(FairyLights.ID, "plugin");
     }
 
     @Override
@@ -33,11 +33,11 @@ public class FairyLightJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(final IRecipeRegistration registration) {
-        final ClientWorld world = MinecraftClient.getInstance().world;
+        final ClientLevel world = Minecraft.getInstance().level;
         final RecipeManager recipeManager = world.getRecipeManager();
         registration.addRecipes(
                 RecipeTypes.CRAFTING,
-                recipeManager.values().stream()
+                recipeManager.getRecipes().stream()
                         .filter(GenericRecipe.class::isInstance)
                         .map(GenericRecipe.class::cast)
                         .filter(GenericRecipe::isIgnoredInRecipeBook)

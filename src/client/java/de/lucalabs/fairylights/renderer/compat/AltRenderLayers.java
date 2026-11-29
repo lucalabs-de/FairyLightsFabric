@@ -1,45 +1,44 @@
 package de.lucalabs.fairylights.renderer.compat;
 
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
-
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.function.Function;
+import net.minecraft.Util;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 public final class AltRenderLayers {
     private AltRenderLayers() {}
 
-    public static RenderLayer getUnsortedTranslucent(Identifier textureLocation)
+    public static RenderType getUnsortedTranslucent(ResourceLocation textureLocation)
     {
         return Internal.UNSORTED_TRANSLUCENT.apply(textureLocation);
     }
 
-    private static class Internal extends RenderLayer {
+    private static class Internal extends RenderType {
 
-        private Internal(String name, VertexFormat fmt, VertexFormat.DrawMode glMode, int size, boolean doCrumbling, boolean depthSorting, Runnable onEnable, Runnable onDisable)
+        private Internal(String name, VertexFormat fmt, VertexFormat.Mode glMode, int size, boolean doCrumbling, boolean depthSorting, Runnable onEnable, Runnable onDisable)
         {
             super(name, fmt, glMode, size, doCrumbling, depthSorting, onEnable, onDisable);
             throw new IllegalStateException("This class must not be instantiated");
         }
 
-        public static Function<Identifier, RenderLayer> UNSORTED_TRANSLUCENT = Util.memoize(Internal::unsortedTranslucent);
-        private static RenderLayer unsortedTranslucent(Identifier textureLocation)
+        public static Function<ResourceLocation, RenderType> UNSORTED_TRANSLUCENT = Util.memoize(Internal::unsortedTranslucent);
+        private static RenderType unsortedTranslucent(ResourceLocation textureLocation)
         {
             final boolean sortingEnabled = false;
-            MultiPhaseParameters renderState = MultiPhaseParameters.builder()
-                    .program(RenderLayer.ENTITY_TRANSLUCENT_PROGRAM)
-                    .texture(new Texture(textureLocation, false, false))
-                    .transparency(TRANSLUCENT_TRANSPARENCY)
-                    .cull(DISABLE_CULLING)
-                    .lightmap(ENABLE_LIGHTMAP)
-                    .overlay(ENABLE_OVERLAY_COLOR)
-                    .build(true);
-            return of(
+            CompositeState renderState = CompositeState.builder()
+                    .setShaderState(RenderType.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                    .setTextureState(new TextureStateShard(textureLocation, false, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
+                    .createCompositeState(true);
+            return create(
                     "forge_entity_unsorted_translucent",
-                    VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,
-                    VertexFormat.DrawMode.QUADS,
+                    DefaultVertexFormat.NEW_ENTITY,
+                    VertexFormat.Mode.QUADS,
                     256,
                     true,
                     sortingEnabled,

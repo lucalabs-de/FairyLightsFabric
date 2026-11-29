@@ -2,24 +2,23 @@ package de.lucalabs.fairylights.data;
 
 import com.google.gson.JsonObject;
 import de.lucalabs.fairylights.FairyLights;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.CriterionMerger;
-import net.minecraft.advancement.criterion.CriterionConditions;
-import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
-import net.minecraft.data.server.recipe.RecipeJsonProvider;
-import net.minecraft.predicate.entity.LootContextPredicate;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.util.Identifier;
-
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.CriterionTriggerInstance;
+import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 
 public class GenericRecipeBuilder {
     private final RecipeSerializer<?> serializer;
 
-    private final Advancement.Builder advancementBuilder = Advancement.Builder.create();
+    private final Advancement.Builder advancementBuilder = Advancement.Builder.advancement();
 
     public GenericRecipeBuilder(final RecipeSerializer<?> serializer) {
         this.serializer = Objects.requireNonNull(serializer, "serializer");
@@ -29,40 +28,40 @@ public class GenericRecipeBuilder {
         return new GenericRecipeBuilder(serializer);
     }
 
-    public GenericRecipeBuilder unlockedBy(final String name, final CriterionConditions criterion) {
-        this.advancementBuilder.criterion(name, criterion);
+    public GenericRecipeBuilder unlockedBy(final String name, final CriterionTriggerInstance criterion) {
+        this.advancementBuilder.addCriterion(name, criterion);
         return this;
     }
 
-    public void build(final Consumer<RecipeJsonProvider> consumer, final Identifier id) {
+    public void build(final Consumer<FinishedRecipe> consumer, final ResourceLocation id) {
         final Supplier<JsonObject> advancementBuilder;
-        final Identifier advancementId;
+        final ResourceLocation advancementId;
         if (this.advancementBuilder.getCriteria().isEmpty()) {
             advancementBuilder = () -> null;
-            advancementId = new Identifier("");
+            advancementId = new ResourceLocation("");
         } else {
-            advancementBuilder = this.advancementBuilder.parent(new Identifier("recipes/root"))
-                    .criterion("has_the_recipe", new RecipeUnlockedCriterion.Conditions(LootContextPredicate.EMPTY, id))
+            advancementBuilder = this.advancementBuilder.parent(new ResourceLocation("recipes/root"))
+                    .addCriterion("has_the_recipe", new RecipeUnlockedTrigger.TriggerInstance(ContextAwarePredicate.ANY, id))
                     .rewards(AdvancementRewards.Builder.recipe(id))
-                    .criteriaMerger(CriterionMerger.OR)
-                    ::toJson;
-            advancementId = new Identifier(id.getNamespace(), "recipes/" + FairyLights.ID + "/" + id.getPath());
+                    .requirements(RequirementsStrategy.OR)
+                    ::serializeToJson;
+            advancementId = new ResourceLocation(id.getNamespace(), "recipes/" + FairyLights.ID + "/" + id.getPath());
         }
         consumer.accept(new Result(this.serializer, id, advancementBuilder, advancementId));
     }
 
-    static class Result implements RecipeJsonProvider {
+    static class Result implements FinishedRecipe {
         final RecipeSerializer<?> serializer;
 
-        final Identifier id;
+        final ResourceLocation id;
         final Supplier<JsonObject> advancementJson;
-        final Identifier advancementId;
+        final ResourceLocation advancementId;
 
         public Result(
                 final RecipeSerializer<?> serializer,
-                final Identifier id,
+                final ResourceLocation id,
                 final Supplier<JsonObject> advancementJson,
-                final Identifier advancementId) {
+                final ResourceLocation advancementId) {
 
             this.serializer = serializer;
             this.id = id;
@@ -71,26 +70,26 @@ public class GenericRecipeBuilder {
         }
 
         @Override
-        public void serialize(final JsonObject json) {
+        public void serializeRecipeData(final JsonObject json) {
         }
 
         @Override
-        public RecipeSerializer<?> getSerializer() {
+        public RecipeSerializer<?> getType() {
             return this.serializer;
         }
 
         @Override
-        public Identifier getRecipeId() {
+        public ResourceLocation getId() {
             return this.id;
         }
 
         @Override
-        public JsonObject toAdvancementJson() {
+        public JsonObject serializeAdvancement() {
             return this.advancementJson.get();
         }
 
         @Override
-        public Identifier getAdvancementId() {
+        public ResourceLocation getAdvancementId() {
             return this.advancementId;
         }
     }

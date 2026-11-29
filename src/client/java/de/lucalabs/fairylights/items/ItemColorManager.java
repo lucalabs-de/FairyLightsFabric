@@ -3,11 +3,7 @@ package de.lucalabs.fairylights.items;
 import de.lucalabs.fairylights.feature.light.ColorChangingBehavior;
 import de.lucalabs.fairylights.string.StringTypes;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.world.item.Item;
 
 public final class ItemColorManager {
 
