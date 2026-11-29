@@ -148,22 +148,24 @@ public final class FairyLightCraftingRecipes {
             "crafting_special_copy_color",
             () -> serializer(CopyColorRecipe::new));
 
-    public static final RegularIngredient DYE_SUBTYPE_INGREDIENT = new BasicRegularIngredient(LazyTagIngredient.of(Tags.DYES)) {
-        @Override
-        public ImmutableList<ImmutableList<ItemStack>> getInput(final ItemStack output) {
-            return DyeableItem.getDyeColor(output).map(dye -> ImmutableList.of(OreDictUtils.getDyes(dye))).orElse(ImmutableList.of());
-        }
+    private static RegularIngredient dyeSubtypeIngredient() {
+        return new BasicRegularIngredient(LazyTagIngredient.of(Tags.DYES)) {
+            @Override
+            public ImmutableList<ImmutableList<ItemStack>> getInput(final ItemStack output) {
+                return DyeableItem.getDyeColor(output).map(dye -> ImmutableList.of(OreDictUtils.getDyes(dye))).orElse(ImmutableList.of());
+            }
 
-        @Override
-        public boolean dictatesOutputType() {
-            return true;
-        }
+            @Override
+            public boolean dictatesOutputType() {
+                return true;
+            }
 
-        @Override
-        public void matched(final ItemStack ingredient, final CompoundTag nbt) {
-            DyeableItem.setColor(nbt, OreDictUtils.getDyeColor(ingredient));
-        }
-    };
+            @Override
+            public void matched(final ItemStack ingredient, final CompoundTag nbt) {
+                DyeableItem.setColor(nbt, OreDictUtils.getDyeColor(ingredient));
+            }
+        };
+    }
 
     private FairyLightCraftingRecipes() {}
 
@@ -380,7 +382,7 @@ public final class FairyLightCraftingRecipes {
                 .withIngredient('P', Items.PAPER)
                 .withIngredient('I', Items.IRON_INGOT)
                 .withIngredient('-', Items.STRING)
-                .withIngredient('D', DYE_SUBTYPE_INGREDIENT)
+                .withIngredient('D', dyeSubtypeIngredient())
                 .build();
     }
 
@@ -448,7 +450,7 @@ public final class FairyLightCraftingRecipes {
                 .withShape("- -", "PDP", pattern)
                 .withIngredient('P', Items.PAPER)
                 .withIngredient('-', Items.STRING)
-                .withIngredient('D', DYE_SUBTYPE_INGREDIENT)
+                .withIngredient('D', dyeSubtypeIngredient())
                 .build();
     }
 
@@ -591,7 +593,7 @@ public final class FairyLightCraftingRecipes {
     private static GenericRecipe createLight(final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final Supplier<? extends Item> variant, final UnaryOperator<GenericRecipeBuilder> recipe) {
         return recipe.apply(new GenericRecipeBuilder(serializer))
                 .withIngredient('I', Items.IRON_INGOT)
-                .withIngredient('D', DYE_SUBTYPE_INGREDIENT)
+                .withIngredient('D', dyeSubtypeIngredient())
                 .withOutput(variant.get(), 4)
                 .build();
     }
