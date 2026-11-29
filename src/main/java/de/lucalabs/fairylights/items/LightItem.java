@@ -36,7 +36,7 @@ public class LightItem extends BlockItem {
         final CompoundTag tag = StackData.get(stack);
         if (tag != null) {
             if (tag.getBooleanOr("twinkle", false)) {
-                tooltip.accept(Component.translatable("item.fairyLights.twinkle").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                tooltip.accept(Component.translatable("item.fairylights.twinkle").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             }
             if (tag.contains("colors")) {
                 final ListTag colors = tag.getListOrEmpty("colors");
