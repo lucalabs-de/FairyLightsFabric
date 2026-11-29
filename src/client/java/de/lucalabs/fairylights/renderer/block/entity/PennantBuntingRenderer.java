@@ -1,37 +1,29 @@
 package de.lucalabs.fairylights.renderer.block.entity;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import de.lucalabs.fairylights.FairyLights;
 import de.lucalabs.fairylights.connection.PennantBuntingConnection;
 import de.lucalabs.fairylights.feature.Pennant;
 import de.lucalabs.fairylights.items.FairyLightItems;
+import de.lucalabs.fairylights.renderer.ExtraModels;
 import de.lucalabs.fairylights.renderer.FairyLightModelLayers;
+import de.lucalabs.fairylights.renderer.RenderConstants;
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import de.lucalabs.fairylights.util.Curve;
 import java.util.function.Function;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 
 public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingConnection> {
-    private static final ResourceLocation TRIANGLE_MODEL = new ResourceLocation(FairyLights.ID, "entity/triangle_pennant");
-    private static final ResourceLocation SQUARE_MODEL = new ResourceLocation(FairyLights.ID, "entity/square_pennant");
-
-    public static final ImmutableSet<ResourceLocation> MODELS = ImmutableSet.of(TRIANGLE_MODEL, SQUARE_MODEL);
-
-    private final ImmutableMap<Item, ResourceLocation> models = ImmutableMap.of(
-            FairyLightItems.TRIANGLE_PENNANT, TRIANGLE_MODEL,
-            FairyLightItems.SQUARE_PENNANT, SQUARE_MODEL
+    private final ImmutableMap<Item, ExtraModelKey<ExtraModels.Baked>> models = ImmutableMap.of(
+            FairyLightItems.TRIANGLE_PENNANT, ExtraModels.TRIANGLE_PENNANT,
+            FairyLightItems.SQUARE_PENNANT, ExtraModels.SQUARE_PENNANT
     );
 
     public PennantBuntingRenderer(final Function<ModelLayerLocation, ModelPart> baker) {
@@ -53,7 +45,7 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
         if (currLights != null) {
             // TODO I decided not to implement pennant text for now
 //            final Font font = MinecraftClient.getInstance().font;
-            final VertexConsumer buf = source.getBuffer(Sheets.cutoutBlockSheet());
+            final VertexConsumer buf = RenderConstants.solid(source);
             final int count = currLights.length;
             if (count == 0) {
                 return;
@@ -70,10 +62,7 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
                 final float g = ((color >> 8) & 0xFF) / 255.0F;
                 final float b = (color & 0xFF) / 255.0F;
 
-                final BakedModel model = Minecraft
-                        .getInstance()
-                        .getModelManager()
-                        .getModel(this.models.getOrDefault(currPennant.getItem(), TRIANGLE_MODEL));
+                final ExtraModels.Baked model = ExtraModels.get(this.models.getOrDefault(currPennant.getItem(), ExtraModels.TRIANGLE_PENNANT));
 
                 final Vec3 pos = currPennant.getPoint(delta);
                 matrix.pushPose();

@@ -1,3 +1,2 @@
 accessWidener	v2	official
-extendable  method  net/minecraft/world/item/crafting/Ingredient <init> (Ljava/util/stream/Stream;)V
-extendable	class   net/minecraft/world/item/crafting/Ingredient
+accessible	field	net/minecraft/client/color/item/ItemTintSources	ID_MAPPER	Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;

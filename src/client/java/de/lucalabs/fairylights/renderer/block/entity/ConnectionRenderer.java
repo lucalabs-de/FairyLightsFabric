@@ -16,7 +16,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.ARGB;
 import java.util.function.Function;
 
 public abstract class ConnectionRenderer<C extends Connection> {
@@ -46,7 +47,7 @@ public abstract class ConnectionRenderer<C extends Connection> {
         if (currCat != null && prevCat != null) {
             final Curve cat = prevCat.lerp(currCat, delta);
             final Curve.SegmentIterator it = cat.iterator();
-            final VertexConsumer buf = RenderConstants.SOLID_TEXTURE.buffer(source, RenderType::entityCutout);
+            final VertexConsumer buf = RenderConstants.solid(source);
 
             final int color = this.getWireColor(conn);
             final float r = ((color >> 16) & 0xFF) / 255.0F;
@@ -82,17 +83,16 @@ public abstract class ConnectionRenderer<C extends Connection> {
 
     protected void renderSegment(final C connection, final Catenary.SegmentView it, final float delta, final PoseStack matrix, final int packedLight, final MultiBufferSource source, final int packedOverlay) {}
 
-    public static class WireModel extends Model {
+    public static class WireModel extends Model<Void> {
         final ModelPart root;
 
         WireModel(final ModelPart root) {
-            super(RenderType::entityCutout);
+            super(root, RenderTypes::entityCutout);
             this.root = root;
         }
 
-        @Override
         public void renderToBuffer(final PoseStack matrix, final VertexConsumer builder, final int light, final int overlay, final float r, final float g, final float b, final float a) {
-            this.root.render(matrix, builder, light, overlay, r, g, b, a);
+            this.root.render(matrix, builder, light, overlay, ARGB.colorFromFloat(a, r, g, b));
         }
 
         public static LayerDefinition createLayer(final int u, final int v, final int size) {

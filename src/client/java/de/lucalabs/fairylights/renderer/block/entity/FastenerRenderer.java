@@ -1,27 +1,24 @@
 package de.lucalabs.fairylights.renderer.block.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import de.lucalabs.fairylights.connection.*;
 import de.lucalabs.fairylights.fastener.Fastener;
 import de.lucalabs.fairylights.fastener.FenceFastener;
 import de.lucalabs.fairylights.model.light.BowModel;
+import de.lucalabs.fairylights.renderer.ExtraModels;
 import de.lucalabs.fairylights.renderer.FairyLightModelLayers;
 import de.lucalabs.fairylights.renderer.RenderConstants;
 import de.lucalabs.fairylights.util.Tags;
 import java.util.function.Function;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -76,7 +73,7 @@ public class FastenerRenderer {
             if (!state.is(Tags.FENCES)) {
                 return false;
             }
-            final VertexConsumer buf = RenderConstants.SOLID_TEXTURE.buffer(source, RenderType::entityCutout);
+            final VertexConsumer buf = RenderConstants.solid(source);
             final float offset = -1.5F / 16.0F;
             final boolean north = state.getValue(FenceBlock.NORTH);
             final boolean east = state.getValue(FenceBlock.EAST);
@@ -106,7 +103,7 @@ public class FastenerRenderer {
             }
             return bow;
         } else if (fastener.getFacing().getAxis() != Direction.Axis.Y) {
-            final VertexConsumer buf = RenderConstants.SOLID_TEXTURE.buffer(source, RenderType::entityCutout);
+            final VertexConsumer buf = RenderConstants.solid(source);
             this.bow(matrix, fastener.getFacing(), 0.0F, buf, packedLight, packedOverlay);
             return true;
         }
@@ -135,41 +132,14 @@ public class FastenerRenderer {
         }
     }
 
-    public static void renderBakedModel(final ResourceLocation path, final PoseStack matrix, final VertexConsumer buf, final float r, final float g, final float b, final int packedLight, final int packedOverlay) {
-        renderBakedModel(Minecraft.getInstance().getModelManager().getModel(path), matrix, buf, r, g, b, packedLight, packedOverlay);
-    }
-
-    public static void renderBakedModel(final BakedModel model, final PoseStack matrix, final VertexConsumer buf, final float r, final float g, final float b, final int packedLight, final int packedOverlay) {
-        renderBakedModel(model, ItemDisplayContext.FIXED, matrix, buf, r, g, b, packedLight, packedOverlay);
-    }
-
-    // (refusing to use handlePerspective due to IForgeTransformationMatrix#push superfluous undocumented MatrixStack#push)
-    public static void renderBakedModel(
-            final BakedModel model,
-            final ItemDisplayContext type,
-            final PoseStack matrix,
-            final VertexConsumer buf,
-            final float r,
-            final float g,
-            final float b,
-            final int packedLight,
-            final int packedOverlay) {
-
-        model.getTransforms().getTransform(type).apply(false, matrix);
-
-        PoseStack.Pose lastStack = matrix.last();
-
-        RandomSource randSource = RandomSource.create();
-        for (final Direction side : Direction.values()) {
-            randSource.setSeed(42L);
-            for (final BakedQuad quad : model.getQuads(null, side, randSource)) {
-                buf.putBulkData(lastStack, quad, r, g, b, packedLight, packedOverlay);
-            }
-        }
-
-        randSource.setSeed(42L);
-        for (final BakedQuad quad : model.getQuads(null, null, randSource)) {
-            buf.putBulkData(lastStack, quad, r, g, b, packedLight, packedOverlay);
+    public static void renderBakedModel(final ExtraModels.Baked model, final PoseStack matrix, final VertexConsumer buf, final float r, final float g, final float b, final int packedLight, final int packedOverlay) {
+        model.transforms().fixed().apply(false, matrix.last());
+        final QuadInstance instance = new QuadInstance();
+        instance.setColor(ARGB.colorFromFloat(1.0F, r, g, b));
+        instance.setLightCoords(packedLight);
+        instance.setOverlayCoords(packedOverlay);
+        for (final BakedQuad quad : model.quads().getAll()) {
+            buf.putBakedQuad(matrix.last(), quad, instance);
         }
     }
 }

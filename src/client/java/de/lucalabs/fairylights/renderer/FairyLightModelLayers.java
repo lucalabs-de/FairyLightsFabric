@@ -2,7 +2,7 @@ package de.lucalabs.fairylights.renderer;
 
 import de.lucalabs.fairylights.FairyLights;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class FairyLightModelLayers {
 
@@ -43,6 +43,6 @@ public final class FairyLightModelLayers {
     }
 
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(new ResourceLocation(FairyLights.ID, name), "main");
+        return new ModelLayerLocation(Identifier.fromNamespaceAndPath(FairyLights.ID, name), "main");
     }
 }

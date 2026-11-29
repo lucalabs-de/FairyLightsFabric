@@ -16,7 +16,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import java.util.function.Function;
 
@@ -58,7 +59,7 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
         final int rings = Mth.ceil(length * 64);
         final int hash = connection.getUUID().hashCode();
         final int index = it.getIndex();
-        final VertexConsumer buf = RenderConstants.SOLID_TEXTURE.buffer(source, RenderType::entityCutout);
+        final VertexConsumer buf = RenderConstants.solid(source);
         for (int i = 0; i < rings; i++) {
             final double t = i / (float) rings * length;
             matrix.pushPose();
@@ -81,11 +82,11 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
         return WireModel.createLayer(62, 0, 1);
     }
 
-    public static class StripModel extends Model {
+    public static class StripModel extends Model<Void> {
         final ModelPart root;
 
         StripModel(final ModelPart root) {
-            super(RenderType::entityCutout);
+            super(root, RenderTypes::entityCutout);
             this.root = root;
         }
 
@@ -97,9 +98,8 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
             return LayerDefinition.create(mesh, 128, 128);
         }
 
-        @Override
         public void renderToBuffer(final PoseStack matrix, final VertexConsumer builder, final int light, final int overlay, final float r, final float g, final float b, final float a) {
-            this.root.render(matrix, builder, light, overlay, r, g, b, a);
+            this.root.render(matrix, builder, light, overlay, ARGB.colorFromFloat(a, r, g, b));
         }
     }
 }

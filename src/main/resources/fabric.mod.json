@@ -30,8 +30,8 @@
 		"jei_mod_plugin": [
 			"de.lucalabs.fairylights.integrations.jei.FairyLightJeiPlugin"
 		],
-		"emi": [
-			"de.lucalabs.fairylights.integrations.emi.FairyLightEmiPlugin"
+		"rei_client": [
+			"de.lucalabs.fairylights.integrations.rei.FairyLightReiPlugin"
 		]
 	},
 	"mixins": [

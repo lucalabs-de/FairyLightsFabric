@@ -9,13 +9,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.ARGB;
 
-public class BowModel extends Model {
+public class BowModel extends Model<Void> {
     private final ModelPart root;
 
     public BowModel(ModelPart root) {
-        super(RenderType::entityCutout);
+        super(root, RenderTypes::entityCutout);
         this.root = root;
     }
 
@@ -39,7 +40,6 @@ public class BowModel extends Model {
         return LayerDefinition.create(mesh, 128, 128);
     }
 
-    @Override
     public void renderToBuffer(
             final PoseStack matrix,
             final VertexConsumer builder,
@@ -50,6 +50,6 @@ public class BowModel extends Model {
             final float b,
             final float a) {
 
-        this.root.render(matrix, builder, light, overlay, r, g, b, a);
+        this.root.render(matrix, builder, light, overlay, ARGB.colorFromFloat(a, r, g, b));
     }
 }

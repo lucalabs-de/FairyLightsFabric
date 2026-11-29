@@ -3,8 +3,7 @@
   "package": "de.lucalabs.fairylights.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "GameRendererMixin",
-    "WorldRendererMixin"
+    "GameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

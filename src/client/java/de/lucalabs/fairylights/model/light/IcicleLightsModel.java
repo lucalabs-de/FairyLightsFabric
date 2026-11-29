@@ -27,7 +27,6 @@ public class IcicleLightsModel extends LightModel<MultiLightBehavior> {
         }
     }
 
-    @Override
     public void renderToBuffer(final PoseStack matrix, final VertexConsumer builder, final int light, final int overlay, final float r, final float g, final float b, final float a) {
         super.renderToBuffer(matrix, builder, light, overlay, r, g, b, a);
         for (final ColorLightModel bulb : this.bulbs) {

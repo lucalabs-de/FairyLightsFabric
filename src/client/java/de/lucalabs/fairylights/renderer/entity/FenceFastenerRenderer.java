@@ -1,24 +1,23 @@
 package de.lucalabs.fairylights.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import de.lucalabs.fairylights.FairyLights;
 import de.lucalabs.fairylights.components.FairyLightComponents;
 import de.lucalabs.fairylights.entity.FenceFastenerEntity;
+import de.lucalabs.fairylights.fastener.Fastener;
+import de.lucalabs.fairylights.renderer.ExtraModels;
+import de.lucalabs.fairylights.renderer.RenderConstants;
 import de.lucalabs.fairylights.renderer.block.entity.FastenerRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LightLayer;
 
-public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEntity> {
-    public static final ResourceLocation MODEL = new ResourceLocation(FairyLights.ID, "block/fence_fastener");
-
+public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEntity, FenceFastenerRenderer.State> {
     private final FastenerRenderer renderer;
 
     public FenceFastenerRenderer(final EntityRendererProvider.Context context) {
@@ -27,31 +26,43 @@ public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEnt
     }
 
     @Override
-    protected int getBlockLight(final FenceFastenerEntity entity, final BlockPos delta) {
-        return entity.getWorld().getLightLevel(LightLayer.BLOCK, entity.getBlockPos());
+    protected int getBlockLightLevel(final FenceFastenerEntity entity, final BlockPos pos) {
+        return entity.level().getBrightness(LightLayer.BLOCK, entity.blockPosition());
     }
 
     @Override
-    public void render(
-            final FenceFastenerEntity entity,
-            final float yaw,
-            final float delta,
-            final PoseStack matrix,
-            final MultiBufferSource source,
-            final int packedLight) {
-
-        final VertexConsumer buf = source.getBuffer(Sheets.cutoutBlockSheet());
-        matrix.pushPose();
-        FastenerRenderer.renderBakedModel(MODEL, matrix, buf, 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
-        matrix.popPose();
-        FairyLightComponents.FASTENER.get(entity).get().ifPresent(
-                f -> this.renderer.render(f, delta, matrix, source, packedLight, OverlayTexture.DEFAULT_UV));
-        super.render(entity, yaw, delta, matrix, source, packedLight);
+    public boolean shouldRender(final FenceFastenerEntity entity, final Frustum frustum, final double x, final double y, final double z) {
+        return entity.getCullingBounds().map(frustum::isVisible).orElseGet(() -> super.shouldRender(entity, frustum, x, y, z));
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public ResourceLocation getTexture(final FenceFastenerEntity entity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(final FenceFastenerEntity entity, final State state, final float delta) {
+        super.extractRenderState(entity, state, delta);
+        state.fastener = FairyLightComponents.FASTENER.get(entity).get().orElse(null);
+        state.delta = delta;
+    }
+
+    @Override
+    public void submit(final State state, final PoseStack matrix, final SubmitNodeCollector collector, final CameraRenderState camera) {
+        final ExtraModels.Baked model = ExtraModels.get(ExtraModels.FENCE_FASTENER);
+        RenderConstants.submit(collector, matrix, (local, source) -> {
+            local.pushPose();
+            FastenerRenderer.renderBakedModel(model, local, RenderConstants.solid(source), 1.0F, 1.0F, 1.0F, state.lightCoords, OverlayTexture.NO_OVERLAY);
+            local.popPose();
+            if (state.fastener != null) {
+                this.renderer.render(state.fastener, state.delta, local, source, state.lightCoords, OverlayTexture.NO_OVERLAY);
+            }
+        });
+        super.submit(state, matrix, collector, camera);
+    }
+
+    public static final class State extends EntityRenderState {
+        Fastener<?> fastener;
+        float delta;
     }
 }

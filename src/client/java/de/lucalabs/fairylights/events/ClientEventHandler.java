@@ -15,18 +15,23 @@ import de.lucalabs.fairylights.fastener.FastenerType;
 import de.lucalabs.fairylights.net.serverbound.InteractionConnectionMessage;
 import de.lucalabs.fairylights.renderer.RenderConstants;
 import de.lucalabs.fairylights.util.Curve;
-import dev.onyxstudios.cca.api.v3.component.ComponentAccess;
+import org.ladysnake.cca.api.v3.component.ComponentAccess;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.Camera;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.*;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -52,21 +57,23 @@ public final class ClientEventHandler {
     private ClientEventHandler() {
     }
 
-    public static void onDrawEntityHighlight(
+    public static void onLevelRender(final LevelRenderContext context) {
+        if (Minecraft.getInstance().hitResult instanceof final EntityHitResult hit) {
+            onDrawEntityHighlight(hit.getEntity(), context.levelState().cameraRenderState.pos, context.poseStack(), context.bufferSource());
+        }
+    }
+
+    private static void onDrawEntityHighlight(
             final Entity entity,
-            final Camera camera,
-            final float tickDelta,
+            final Vec3 pos,
             final PoseStack matrix,
             final MultiBufferSource buf) {
-
-        Vec3 pos = camera.getPosition();
 
         if (entity instanceof FenceFastenerEntity) {
             drawFenceFastenerHighlight(
                     (FenceFastenerEntity) entity,
                     matrix,
-                    buf.getBuffer(RenderType.lines()),
-                    tickDelta,
+                    buf.getBuffer(RenderTypes.lines()),
                     pos.x,
                     pos.y,
                     pos.z);
@@ -75,18 +82,11 @@ public final class ClientEventHandler {
                 matrix.pushPose();
                 final Vec3 p = hit.result.connection.getFastener().getConnectionPoint();
                 matrix.translate(p.x - pos.x, p.y - pos.y, p.z - pos.z);
-                renderHighlight(hit.result.connection, matrix, buf.getBuffer(RenderType.lines()));
+                renderHighlight(hit.result.connection, matrix, buf.getBuffer(RenderTypes.lines()));
                 matrix.popPose();
             } else {
-                final AABB bb = hit.result.intersection.hitBox().offset(-pos.x, -pos.y, -pos.z).expand(0.002D);
-                LevelRenderer.renderLineBox(
-                        matrix,
-                        buf.getBuffer(RenderType.lines()),
-                        bb,
-                        0.0F,
-                        0.0F,
-                        0.0F,
-                        RenderConstants.HIGHLIGHT_ALPHA);
+                final AABB bb = hit.result.intersection.hitBox().move(-pos.x, -pos.y, -pos.z).inflate(0.002D);
+                renderBox(matrix, buf.getBuffer(RenderTypes.lines()), bb);
             }
         }
     }
@@ -95,7 +95,6 @@ public final class ClientEventHandler {
             final FenceFastenerEntity fence,
             final PoseStack matrix,
             final VertexConsumer buf,
-            final float delta,
             final double dx,
             final double dy,
             final double dz) {
@@ -104,9 +103,13 @@ public final class ClientEventHandler {
         final Player player = Minecraft.getInstance().player;
         // Check if the server will allow interaction
         if (player != null && (player.hasLineOfSight(fence) || player.distanceToSqr(fence) <= 9.0D)) {
-            final AABB selection = fence.getBoundingBox().offset(-dx, -dy, -dz).expand(0.002D);
-            LevelRenderer.renderLineBox(matrix, buf, selection, 0.0F, 0.0F, 0.0F, RenderConstants.HIGHLIGHT_ALPHA);
+            final AABB selection = fence.getBoundingBox().move(-dx, -dy, -dz).inflate(0.002D);
+            renderBox(matrix, buf, selection);
         }
+    }
+
+    private static void renderBox(final PoseStack matrix, final VertexConsumer buf, final AABB box) {
+        ShapeRenderer.renderShape(matrix, buf, Shapes.create(box), 0.0D, 0.0D, 0.0D, RenderConstants.HIGHLIGHT_COLOR, RenderConstants.HIGHLIGHT_LINE_WIDTH);
     }
 
     private static void renderHighlight(final Connection connection, final PoseStack matrix, final VertexConsumer buf) {
@@ -171,7 +174,7 @@ public final class ClientEventHandler {
         }
         final Vec3 origin = viewer.getEyePosition(1);
         final Vec3 look = viewer.getLookAngle();
-        final double reach = Minecraft.getInstance().gameMode.getPickRange();
+        final double reach = Minecraft.getInstance().player.entityInteractionRange();
         final Vec3 end = origin.add(look.x * reach, look.y * reach, look.z * reach);
         Connection found = null;
         Intersection rayTrace = null;
@@ -289,6 +292,13 @@ public final class ClientEventHandler {
             this.buf = buf;
         }
 
+        private void line(final Vector3f at, final Vector3f normal) {
+            this.buf.addVertex(this.matrix.last(), at.x(), at.y(), at.z())
+                    .setColor(RenderConstants.HIGHLIGHT_COLOR)
+                    .setNormal(this.matrix.last(), normal.x(), normal.y(), normal.z())
+                    .setLineWidth(RenderConstants.HIGHLIGHT_LINE_WIDTH);
+        }
+
         void accept(Vector3f pos) {
             if (this.last == null) {
                 this.last = pos;
@@ -296,15 +306,8 @@ public final class ClientEventHandler {
                 Vector3f n = new Vector3f(pos);
                 n.sub(this.last);
                 n.normalize();
-                n = this.matrix.last().normal().transform(n);
-                this.buf.vertex(this.matrix.last().pose(), this.last.x(), this.last.y(), this.last.z())
-                        .color(0.0F, 0.0F, 0.0F, RenderConstants.HIGHLIGHT_ALPHA)
-                        .normal(n.x(), n.y(), n.z())
-                        .endVertex();
-                this.buf.vertex(this.matrix.last().pose(), pos.x(), pos.y(), pos.z())
-                        .color(0.0F, 0.0F, 0.0F, RenderConstants.HIGHLIGHT_ALPHA)
-                        .normal(n.x(), n.y(), n.z())
-                        .endVertex();
+                this.line(this.last, n);
+                this.line(pos, n);
                 this.last = null;
             }
         }
@@ -321,7 +324,12 @@ public final class ClientEventHandler {
         }
 
         @Override
-        public boolean hurt(final DamageSource source, final float amount) {
+        public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
+            return false;
+        }
+
+        @Override
+        public boolean hurtClient(final DamageSource source) {
             if (source.getEntity() == Minecraft.getInstance().player) {
                 this.processAction(PlayerAction.ATTACK);
                 return true;
@@ -330,18 +338,16 @@ public final class ClientEventHandler {
         }
 
         @Override
-        public InteractionResult interact(final Player player, final InteractionHand hand) {
+        public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 hit) {
             if (player == Minecraft.getInstance().player) {
                 this.processAction(PlayerAction.INTERACT);
                 return InteractionResult.SUCCESS;
             }
-            return super.interact(player, hand);
+            return super.interact(player, hand, hit);
         }
 
         private void processAction(final PlayerAction action) {
-            ClientPlayNetworking.send(
-                    InteractionConnectionMessage.ID,
-                    new InteractionConnectionMessage(this.result.connection, action, this.result.intersection));
+            ClientPlayNetworking.send(InteractionConnectionMessage.create(this.result.connection, action, this.result.intersection));
         }
 
 //        @Override
@@ -356,30 +362,20 @@ public final class ClientEventHandler {
         }
 
         @Override
-        protected void defineSynchedData() {
+        protected void defineSynchedData(final SynchedEntityData.Builder builder) {
         }
 
         @Override
-        protected void addAdditionalSaveData(final CompoundTag compound) {
+        protected void addAdditionalSaveData(final ValueOutput output) {
         }
 
         @Override
-        protected void readAdditionalSaveData(final CompoundTag compound) {
+        protected void readAdditionalSaveData(final ValueInput input) {
         }
 
         @Override
-        public Packet<ClientGamePacketListener> getAddEntityPacket() {
-            return new Packet<>() {
-                @Override
-                public void write(final FriendlyByteBuf buf) {
-
-                }
-
-                @Override
-                public void apply(final ClientGamePacketListener p_131342_) {
-
-                }
-            };
+        public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity entity) {
+            return new ClientboundAddEntityPacket(this, entity);
         }
     }
 

@@ -7,14 +7,21 @@ import de.lucalabs.fairylights.blocks.entity.LightBlockEntity;
 import de.lucalabs.fairylights.feature.light.Light;
 import de.lucalabs.fairylights.feature.light.LightBehavior;
 import de.lucalabs.fairylights.model.light.LightModel;
+import de.lucalabs.fairylights.renderer.RenderConstants;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
 
-public class LightBlockEntityRenderer implements BlockEntityRenderer<LightBlockEntity> {
+public class LightBlockEntityRenderer implements BlockEntityRenderer<LightBlockEntity, LightBlockEntityRenderer.State> {
     private final LightRenderer lights;
 
     public LightBlockEntityRenderer(final BlockEntityRendererProvider.Context context) {
@@ -22,31 +29,40 @@ public class LightBlockEntityRenderer implements BlockEntityRenderer<LightBlockE
     }
 
     @Override
-    public void render(
-            final LightBlockEntity entity,
-            final float delta,
-            final PoseStack matrix,
-            final MultiBufferSource source,
-            final int packedLight,
-            final int packedOverlay) {
+    public State createRenderState() {
+        return new State();
+    }
 
-        this.render(entity, delta, matrix, source, packedLight, packedOverlay, entity.getLight());
+    @Override
+    public void extractRenderState(
+            final LightBlockEntity entity,
+            final State state,
+            final float delta,
+            final Vec3 cameraPos,
+            final ModelFeatureRenderer.CrumblingOverlay crumbling) {
+
+        BlockEntityRenderer.super.extractRenderState(entity, state, delta, cameraPos, crumbling);
+        state.light = entity.getLight();
+        state.blockState = entity.getBlockState();
+        state.delta = delta;
+    }
+
+    @Override
+    public void submit(final State state, final PoseStack matrix, final SubmitNodeCollector collector, final CameraRenderState camera) {
+        RenderConstants.submit(collector, matrix, (local, source) -> this.render(state, local, source, state.light));
     }
 
     private <T extends LightBehavior> void render(
-            final LightBlockEntity entity,
-            final float delta,
+            final State entity,
             final PoseStack matrix,
             final MultiBufferSource source,
-            final int packedLight,
-            final int packedOverlay,
             final Light<T> light) {
 
         final LightModel<T> model = this.lights.getModel(light, -1);
         final AABB box = model.getBounds();
-        final BlockState state = entity.getCachedState();
+        final BlockState state = entity.blockState;
         final AttachFace face = state.getValue(LightBlock.FACE);
-        final float rotation = state.getValue(LightBlock.FACING).asRotation();
+        final float rotation = state.getValue(LightBlock.FACING).toYRot();
         matrix.pushPose();
         matrix.translate(0.5D, 0.5D, 0.5D);
         matrix.mulPose(Axis.YP.rotationDegrees(180.0F - rotation));
@@ -66,7 +82,13 @@ public class LightBlockEntityRenderer implements BlockEntityRenderer<LightBlockE
                 matrix.translate(0.0D, -box.minY - model.getFloorOffset() - 0.5D, 0.0D);
             }
         }
-        this.lights.render(matrix, this.lights.start(source), light, model, delta, packedLight, packedOverlay);
+        this.lights.render(matrix, this.lights.start(source), light, model, entity.delta, entity.lightCoords, OverlayTexture.NO_OVERLAY);
         matrix.popPose();
+    }
+
+    public static final class State extends BlockEntityRenderState {
+        Light<?> light;
+        BlockState blockState;
+        float delta;
     }
 }

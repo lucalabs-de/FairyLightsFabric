@@ -19,7 +19,6 @@ import java.util.function.Supplier;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 
 public class LightRenderer {
     private final LightModelProvider<LightBehavior> defaultLight = LightModelProvider.of(new DefaultModel());
@@ -97,11 +96,7 @@ public class LightRenderer {
     }
 
     public Data start(final MultiBufferSource source) {
-        // TODO check if unsorted translucency is really needed here
-//        final VertexConsumer buf = RenderConstants.TRANSLUCENT_TEXTURE
-//                .getVertexConsumer(source, AltRenderLayers::getUnsortedTranslucent);
-        final VertexConsumer buf = RenderConstants.TRANSLUCENT_TEXTURE
-                .buffer(source, RenderType::entityTranslucent);
+        final VertexConsumer buf = RenderConstants.translucent(source);
 
         ForwardingVertexConsumer translucent = new ForwardingVertexConsumer() {
             @Override
@@ -110,8 +105,8 @@ public class LightRenderer {
             }
 
             @Override
-            public VertexConsumer normal(float x, float y, float z) {
-                return super.normal(0.0F, 1.0F, 0.0F);
+            public VertexConsumer setNormal(float x, float y, float z) {
+                return super.setNormal(0.0F, 1.0F, 0.0F);
             }
         };
 
@@ -165,7 +160,6 @@ public class LightRenderer {
             )));
         }
 
-        @Override
         public void renderToBuffer(
                 final PoseStack matrix,
                 final VertexConsumer builder,
