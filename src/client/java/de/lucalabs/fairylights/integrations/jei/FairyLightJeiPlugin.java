@@ -6,48 +6,57 @@ import de.lucalabs.fairylights.items.crafting.GenericRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.recipe.RecipeManager;
-import net.minecraft.util.Identifier;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
 @JeiPlugin
 public class FairyLightJeiPlugin implements IModPlugin {
 
     @Override
     public @NotNull Identifier getPluginUid() {
-        return new Identifier(FairyLights.ID, "plugin");
+        return Identifier.fromNamespaceAndPath(FairyLights.ID, "plugin");
     }
 
     @Override
     public void registerVanillaCategoryExtensions(final IVanillaCategoryExtensionRegistration registration) {
-        registration.getCraftingCategory().addCategoryExtension(GenericRecipe.class, GenericRecipeWrapper::new);
+        registration.getCraftingCategory().addExtension(GenericRecipe.class, new GenericRecipeWrapper());
     }
 
     @Override
     public void registerRecipes(final IRecipeRegistration registration) {
-        final ClientWorld world = MinecraftClient.getInstance().world;
-        final RecipeManager recipeManager = world.getRecipeManager();
-        registration.addRecipes(
-                RecipeTypes.CRAFTING,
-                recipeManager.values().stream()
-                        .filter(GenericRecipe.class::isInstance)
-                        .map(GenericRecipe.class::cast)
-                        .filter(GenericRecipe::isIgnoredInRecipeBook)
-                        .collect(Collectors.toList()));
+        final List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
+        BuiltInRegistries.RECIPE_SERIALIZER.entrySet().forEach(entry -> {
+            final Identifier id = entry.getKey().identifier();
+            if (!FairyLights.ID.equals(id.getNamespace())) {
+                return;
+            }
+            final Recipe<?> recipe = entry.getValue().codec().codec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
+            if (recipe instanceof final GenericRecipe generic) {
+                recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), generic));
+            }
+        });
+        registration.addRecipes(RecipeTypes.CRAFTING, recipes);
     }
 
     @Override
     public void registerItemSubtypes(final ISubtypeRegistration registry) {
-        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, FairyLightItems.TRIANGLE_PENNANT, new ColorSubtypeInterpreter());
-        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, FairyLightItems.SQUARE_PENNANT, new ColorSubtypeInterpreter());
-        FairyLightItems.lights().forEach(i -> registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, i, new ColorSubtypeInterpreter()));
+        final ColorSubtypeInterpreter interpreter = new ColorSubtypeInterpreter();
+        registry.registerSubtypeInterpreter(FairyLightItems.TRIANGLE_PENNANT, interpreter);
+        registry.registerSubtypeInterpreter(FairyLightItems.SQUARE_PENNANT, interpreter);
+        FairyLightItems.lights().forEach(i -> registry.registerSubtypeInterpreter(i, interpreter));
     }
 }

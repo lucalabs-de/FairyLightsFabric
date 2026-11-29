@@ -4,19 +4,11 @@
 		"subtitle": "subtitles.block.fairylights.jingleBell"
 	},
 	"cord.connect": {
-		"sounds": [
-			"entity/leashknot/place1",
-			"entity/leashknot/place2",
-			"entity/leashknot/place3"
-		],
+		"sounds": [ { "name": "minecraft:item.lead.tied", "type": "event" } ],
 		"subtitle": "subtitles.block.fairylights.cord.connect"
 	},
 	"cord.disconnect": {
-		"sounds": [
-			"entity/leashknot/break1",
-			"entity/leashknot/break2",
-			"entity/leashknot/break3"
-		],
+		"sounds": [ { "name": "minecraft:item.lead.untied", "type": "event" } ],
 		"subtitle": "subtitles.block.fairylights.cord.disconnect"
 	},
 	"cord.stretch": {

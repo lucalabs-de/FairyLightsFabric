@@ -2,40 +2,36 @@ package de.lucalabs.fairylights.items.crafting;
 
 import de.lucalabs.fairylights.items.DyeableItem;
 import de.lucalabs.fairylights.util.Tags;
-import net.minecraft.inventory.RecipeInputInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.SpecialCraftingRecipe;
-import net.minecraft.recipe.book.CraftingRecipeCategory;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.world.World;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
 
-public class CopyColorRecipe extends SpecialCraftingRecipe {
-    public CopyColorRecipe(final Identifier id, CraftingRecipeCategory category) {
-        super(id, category);
-    }
+public class CopyColorRecipe extends CustomRecipe {
+    private static final int MIN_SLOTS = 2;
 
     @Override
-    public boolean matches(final RecipeInputInventory inv, final World world) {
+    public boolean matches(final CraftingInput input, final Level level) {
         int count = 0;
-        for (int i = 0; i < inv.size(); i++) {
-            final ItemStack stack = inv.getStack(i);
-            if (!stack.isEmpty() && (!stack.isIn(Tags.DYEABLE) || count++ >= 2)) {
+        for (int i = 0; i < input.size(); i++) {
+            final ItemStack stack = input.getItem(i);
+            if (!stack.isEmpty() && (!stack.is(Tags.DYEABLE) || count++ >= 2)) {
                 return false;
             }
         }
-        return true;
+        return input.width() * input.height() >= MIN_SLOTS;
     }
 
     @Override
-    public ItemStack craft(final RecipeInputInventory inv, final DynamicRegistryManager registryAccess) {
+    public ItemStack assemble(final CraftingInput input) {
         ItemStack original = ItemStack.EMPTY;
-        for (int i = 0; i < inv.size(); i++) {
-            final ItemStack stack = inv.getStack(i);
+        for (int i = 0; i < input.size(); i++) {
+            final ItemStack stack = input.getItem(i);
             if (!stack.isEmpty()) {
-                if (stack.isIn(Tags.DYEABLE)) {
+                if (stack.is(Tags.DYEABLE)) {
                     if (original.isEmpty()) {
                         original = stack;
                     } else {
@@ -53,14 +49,15 @@ public class CopyColorRecipe extends SpecialCraftingRecipe {
     }
 
     @Override
-    public DefaultedList<ItemStack> getRemainder(final RecipeInputInventory inv) {
+    public NonNullList<ItemStack> getRemainingItems(final CraftingInput input) {
         ItemStack original = ItemStack.EMPTY;
-        final DefaultedList<ItemStack> remaining = DefaultedList.ofSize(inv.size(), ItemStack.EMPTY);
+        final NonNullList<ItemStack> remaining = NonNullList.withSize(input.size(), ItemStack.EMPTY);
         for (int i = 0; i < remaining.size(); i++) {
-            final ItemStack stack = inv.getStack(i);
-            if (stack.getItem().hasRecipeRemainder()) {
-                remaining.set(i, stack.getItem().getRecipeRemainder(stack));
-            } else if (original.isEmpty() && !stack.isEmpty() && stack.isIn(Tags.DYEABLE)) {
+            final ItemStack stack = input.getItem(i);
+            final ItemStackTemplate remainder = stack.getCraftingRemainder();
+            if (remainder != null) {
+                remaining.set(i, remainder.create());
+            } else if (original.isEmpty() && !stack.isEmpty() && stack.is(Tags.DYEABLE)) {
                 final ItemStack rem = stack.copy();
                 rem.setCount(1);
                 remaining.set(i, rem);
@@ -71,12 +68,7 @@ public class CopyColorRecipe extends SpecialCraftingRecipe {
     }
 
     @Override
-    public boolean fits(final int width, final int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<CopyColorRecipe> getSerializer() {
         return FairyLightCraftingRecipes.COPY_COLOR;
     }
 }

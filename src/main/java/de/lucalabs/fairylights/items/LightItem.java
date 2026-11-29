@@ -1,24 +1,26 @@
 package de.lucalabs.fairylights.items;
 
+import de.lucalabs.fairylights.util.StackData;
 import de.lucalabs.fairylights.blocks.LightBlock;
 import de.lucalabs.fairylights.components.FairyLightComponents;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public class LightItem extends BlockItem {
     private final LightBlock light;
 
-    public LightItem(final LightBlock light, final Settings properties) {
+    public LightItem(final LightBlock light, final Properties properties) {
         super(light, properties);
         this.light = light;
     }
@@ -29,17 +31,17 @@ public class LightItem extends BlockItem {
     }
 
     @Override
-    public void appendTooltip(final ItemStack stack, @Nullable final World world, final List<Text> tooltip, final TooltipContext flag) {
-        super.appendTooltip(stack, world, tooltip, flag);
-        final NbtCompound tag = stack.getNbt();
+    public void appendHoverText(final ItemStack stack, final Item.TooltipContext context, final TooltipDisplay display, final Consumer<Component> tooltip, final TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
+        final CompoundTag tag = StackData.get(stack);
         if (tag != null) {
-            if (tag.getBoolean("twinkle")) {
-                tooltip.add(Text.translatable("item.fairyLights.twinkle").formatted(Formatting.GRAY, Formatting.ITALIC));
+            if (tag.getBooleanOr("twinkle", false)) {
+                tooltip.accept(Component.translatable("item.fairylights.twinkle").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             }
-            if (tag.contains("colors", NbtElement.LIST_TYPE)) {
-                final NbtList colors = tag.getList("colors", NbtElement.INT_TYPE);
+            if (tag.contains("colors")) {
+                final ListTag colors = tag.getListOrEmpty("colors");
                 for (int i = 0; i < colors.size(); i++) {
-                    tooltip.add(DyeableItem.getColorName(colors.getInt(i)).copy().formatted(Formatting.GRAY));
+                    tooltip.accept(DyeableItem.getColorName(colors.getIntOr(i, 0)).copy().withStyle(ChatFormatting.GRAY));
                 }
             }
         }

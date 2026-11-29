@@ -4,60 +4,65 @@ import de.lucalabs.fairylights.blocks.FairyLightBlocks;
 import de.lucalabs.fairylights.components.FairyLightComponents;
 import de.lucalabs.fairylights.fastener.Fastener;
 import de.lucalabs.fairylights.items.ConnectionItem;
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.decoration.AbstractDecorationEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.BlockAttachedEntity;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.phys.AABB;
 
-public final class FenceFastenerEntity extends AbstractDecorationEntity {
+public final class FenceFastenerEntity extends HangingEntity {
+    private static final double HALF_SIZE = 3.0D / 16.0D;
+
     private int surfaceCheckTime;
 
-    public FenceFastenerEntity(final EntityType<? extends FenceFastenerEntity> type, final World world) {
+    public FenceFastenerEntity(final EntityType<? extends FenceFastenerEntity> type, final Level world) {
         super(type, world);
     }
 
-    public FenceFastenerEntity(final World world) {
+    public FenceFastenerEntity(final Level world) {
         this(FairyLightEntities.FASTENER, world);
     }
 
-    public FenceFastenerEntity(final World world, final BlockPos pos) {
+    public FenceFastenerEntity(final Level world, final BlockPos pos) {
         this(world);
-        this.setPosition(pos.getX(), pos.getY(), pos.getZ());
+        this.setPos(pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static FenceFastenerEntity create(final World world, final BlockPos fence) {
+    public static FenceFastenerEntity create(final Level world, final BlockPos fence) {
         final FenceFastenerEntity fastener = new FenceFastenerEntity(world, fence);
         //fastener.forceSpawn = true;
-        world.spawnEntity(fastener);
-        fastener.onPlace();
+        world.addFreshEntity(fastener);
+        fastener.playPlacementSound();
         return fastener;
     }
 
     @Nullable
-    public static FenceFastenerEntity find(final World world, final BlockPos pos) {
-        final AbstractDecorationEntity entity = findHanging(world, pos);
+    public static FenceFastenerEntity find(final Level world, final BlockPos pos) {
+        final BlockAttachedEntity entity = findHanging(world, pos);
         if (entity instanceof FenceFastenerEntity) {
             return (FenceFastenerEntity) entity;
         }
@@ -65,9 +70,9 @@ public final class FenceFastenerEntity extends AbstractDecorationEntity {
     }
 
     @Nullable
-    public static AbstractDecorationEntity findHanging(final World world, final BlockPos pos) {
-        for (final AbstractDecorationEntity e : world.getNonSpectatingEntities(AbstractDecorationEntity.class, new Box(pos).expand(2))) {
-            if (e.getDecorationBlockPos().equals(pos)) {
+    public static BlockAttachedEntity findHanging(final Level world, final BlockPos pos) {
+        for (final BlockAttachedEntity e : world.getEntitiesOfClass(BlockAttachedEntity.class, new AABB(pos).inflate(2))) {
+            if (e.getPos().equals(pos)) {
                 return e;
             }
         }
@@ -75,48 +80,18 @@ public final class FenceFastenerEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public int getWidthPixels() {
-        return 9;
-    }
-
-    @Override
-    public int getHeightPixels() {
-        return 9;
-    }
-
-    @Override
-    public float getEyeHeight(final EntityPose pose, final EntityDimensions size) {
-        /*
-         * Because this entity is inside of a block when
-         * EntityLivingBase#canEntityBeSeen performs its
-         * raytracing it will always return false during
-         * NetHandlerPlayServer#processUseEntity, making
-         * the player reach distance be limited at three
-         * blocks as opposed to the standard six blocks.
-         * EntityLivingBase#canEntityBeSeen will add the
-         * value given by getEyeHeight to the y position
-         * of the entity to calculate the end point from
-         * which to raytrace to. Returning one lets most
-         * interactions with a player succeed, typically
-         * for breaking the connection or creating a new
-         * connection. I hope you enjoy my line lengths.
-         */
-        return 1;
-    }
-
-    @Override
-    public boolean shouldRender(final double distance) {
+    public boolean shouldRenderAtSqrDistance(final double distance) {
         return distance < 4096;
     }
 
     @Override
-    public boolean isImmuneToExplosion() {
+    public boolean ignoreExplosion(final Explosion explosion) {
         return true;
     }
 
     @Override
-    public boolean canStayAttached() {
-        return !this.getWorld().canSetBlock(this.attachmentPos) || ConnectionItem.isFence(this.getWorld().getBlockState(this.attachmentPos));
+    public boolean survives() {
+        return !this.level().isLoaded(this.pos) || ConnectionItem.isFence(this.level().getBlockState(this.pos));
     }
 
     @Override
@@ -125,81 +100,77 @@ public final class FenceFastenerEntity extends AbstractDecorationEntity {
         super.remove(reason);
     }
 
-    // Copy from super but remove() moved to after onBroken()
     @Override
-    public boolean damage(final DamageSource source, final float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
+        if (this.isInvulnerableToBase(source)) {
             return false;
         }
-        if (!this.getWorld().isClient() && this.isAlive()) {
-            this.scheduleVelocityUpdate();
-            this.onBreak(source.getAttacker());
+        if (this.isAlive()) {
+            this.markHurt();
+            this.dropItem(level, source.getEntity());
             this.remove(RemovalReason.KILLED);
         }
         return true;
     }
 
     @Override
-    public boolean canUsePortals() {
+    public boolean canUsePortal(final boolean allowPassengers) {
         return false;
     }
 
     @Override
-    public void onBreak(@Nullable final Entity breaker) {
-        this.getFastener().ifPresent(fastener -> fastener.dropItems(this.getWorld(), this.attachmentPos));
+    public void dropItem(final ServerLevel level, @Nullable final Entity breaker) {
+        this.getFastener().ifPresent(fastener -> fastener.dropItems(level, this.pos));
         if (breaker != null) {
-            this.getWorld().syncWorldEvent(2001, this.attachmentPos, Block.getRawIdFromState(FairyLightBlocks.FASTENER.getDefaultState()));
+            level.levelEvent(2001, this.pos, Block.getId(FairyLightBlocks.FASTENER.defaultBlockState()));
         }
     }
 
     @Override
-    public void onPlace() {
-        final BlockSoundGroup sound = FairyLightBlocks.FASTENER
-                .getSoundGroup(FairyLightBlocks.FASTENER.getDefaultState()); //, this.getWorld(), this.getPos(), null);
+    public void playPlacementSound() {
+        final SoundType sound = FairyLightBlocks.FASTENER.defaultBlockState().getSoundType();
         this.playSound(sound.getPlaceSound(), (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F);
     }
 
     @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.BLOCKS;
+    public SoundSource getSoundSource() {
+        return SoundSource.BLOCKS;
     }
 
     @Override
-    public void setPosition(final double x, final double y, final double z) {
-        super.setPosition(MathHelper.floor(x) + 0.5, MathHelper.floor(y) + 0.5, MathHelper.floor(z) + 0.5);
+    public void setPos(final double x, final double y, final double z) {
+        super.setPos(Mth.floor(x) + 0.5, Mth.floor(y) + 0.5, Mth.floor(z) + 0.5);
     }
 
     @Override
-    public void setFacing(final Direction facing) {
+    protected void setDirection(final Direction facing) {
     }
 
     @Override
-    protected void updateAttachmentPosition() {
-        final double posX = this.attachmentPos.getX() + 0.5;
-        final double posY = this.attachmentPos.getY() + 0.5;
-        final double posZ = this.attachmentPos.getZ() + 0.5;
-        this.setPos(posX, posY, posZ);
-        final float w = 3 / 16F;
-        final float h = 3 / 16F;
-        this.setBoundingBox(new Box(posX - w, posY - h, posZ - w, posX + w, posY + h, posZ + w));
+    protected AABB calculateBoundingBox(final BlockPos pos, final Direction direction) {
+        final double x = pos.getX() + 0.5;
+        final double y = pos.getY() + 0.5;
+        final double z = pos.getZ() + 0.5;
+        return new AABB(x - HALF_SIZE, y - HALF_SIZE, z - HALF_SIZE, x + HALF_SIZE, y + HALF_SIZE, z + HALF_SIZE);
     }
 
     @Override
-    public Box getVisibilityBoundingBox() {
-        return this.getFastener().map(fastener -> fastener.getBounds().expand(1)).orElseGet(super::getVisibilityBoundingBox);
+    protected void recalculateBoundingBox() {
+        this.setPosRaw(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5);
+        this.setBoundingBox(this.calculateBoundingBox(this.pos, Direction.NORTH));
+    }
+
+    public Optional<AABB> getCullingBounds() {
+        return this.getFastener().map(fastener -> fastener.getBounds().inflate(1));
     }
 
     @Override
     public void tick() {
         this.getFastener().ifPresent(fastener -> {
-            if (!this.getWorld().isClient() && (fastener.hasNoConnections() || this.checkSurface())) {
-                this.onBreak(null);
+            if (this.level() instanceof ServerLevel level && (fastener.hasNoConnections() || this.checkSurface())) {
+                this.dropItem(level, null);
                 this.remove(RemovalReason.DISCARDED);
-            } else if (fastener.update() && !this.getWorld().isClient()) {
-                // TODO probably not needed because of auto syncing
-//                final UpdateEntityFastenerMessage msg = new UpdateEntityFastenerMessage(this, fastener);
-//                FilteredServerPlayNetworking.sendToPlayersWatchingEntity(this, UpdateEntityFastenerMessage.ID, msg);
-                // TODO I think this is needed instead though?
+            } else if (fastener.update() && !this.level().isClientSide()) {
                 FairyLightComponents.FASTENER.sync(this);
             }
         });
@@ -208,60 +179,44 @@ public final class FenceFastenerEntity extends AbstractDecorationEntity {
     private boolean checkSurface() {
         if (this.surfaceCheckTime++ == 100) {
             this.surfaceCheckTime = 0;
-            return !this.canStayAttached();
+            return !this.survives();
         }
         return false;
     }
 
     @Override
-    public ActionResult interact(final PlayerEntity player, final Hand hand) {
-        final ItemStack stack = player.getStackInHand(hand);
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 hit) {
+        final ItemStack stack = player.getItemInHand(hand);
         if (stack.getItem() instanceof ConnectionItem) {
-            if (this.getWorld().isClient()) {
-                player.swingHand(hand);
+            if (this.level().isClientSide()) {
+                player.swing(hand);
             } else {
-                this.getFastener().ifPresent(fastener -> ((ConnectionItem) stack.getItem()).connect(stack, player, this.getWorld(), fastener));
+                this.getFastener().ifPresent(fastener -> ((ConnectionItem) stack.getItem()).connect(stack, player, this.level(), fastener));
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return super.interact(player, hand);
+        return super.interact(player, hand, hit);
     }
 
     @Override
-    public void writeCustomDataToNbt(final NbtCompound compound) {
-        compound.put("pos", NbtHelper.fromBlockPos(this.attachmentPos));
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.store("pos", BlockPos.CODEC, this.pos);
     }
 
     @Override
-    public void readCustomDataFromNbt(final NbtCompound compound) {
-        this.attachmentPos = NbtHelper.toBlockPos(compound.getCompound("pos"));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.pos = input.read("pos", BlockPos.CODEC).orElse(this.pos);
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity entity) {
+        return new ClientboundAddEntityPacket(this, entity);
     }
 
-    // TODO check if this breaks something. It is supposed to replace the setShouldReceiveVelocityUpdates(false) in EntityType registration
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
-
-    // TODO this should not be needed, as the components api does serialization and sychronisation, verify that this is true
-//    @Override
-//    public void writeCustomDataToNbt(NbtCompound nbt) {
-//        this.getFastener().ifPresent(fastener -> {
-//           fastener.writeToNbt(nbt);
-//        });
-//    }
-//
-//    @Override
-//    public void readCustomDataFromNbt(NbtCompound nbt) {
-//        this.getFastener().ifPresent(fastener -> {
-//            fastener.readFromNbt(nbt);
-//        });
-//    }
 
     private Optional<Fastener<?>> getFastener() {
         return FairyLightComponents.FASTENER.get(this).get();

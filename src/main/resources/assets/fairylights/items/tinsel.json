@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fairylights:item/tinsel",
+    "tints": [
+      {
+        "type": "fairylights:stack",
+        "kind": "dyed"
+      }
+    ]
+  }
+}
