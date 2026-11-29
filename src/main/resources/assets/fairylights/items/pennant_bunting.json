@@ -1,0 +1,31 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fairylights:item/pennant_bunting",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "bunting_pattern"
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "bunting_pattern",
+        "index": 1
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "bunting_pattern",
+        "index": 2
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "bunting_pattern",
+        "index": 3
+      }
+    ]
+  }
+}

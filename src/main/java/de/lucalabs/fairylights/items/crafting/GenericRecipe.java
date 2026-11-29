@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.items.crafting;
 
+import de.lucalabs.fairylights.util.StackData;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.LinkedListMultimap;
@@ -7,64 +8,72 @@ import com.google.common.collect.Multimap;
 import com.google.common.math.IntMath;
 import de.lucalabs.fairylights.items.crafting.ingredient.AuxiliaryIngredient;
 import de.lucalabs.fairylights.items.crafting.ingredient.EmptyRegularIngredient;
-import net.minecraft.inventory.RecipeInputInventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.SpecialCraftingRecipe;
-import net.minecraft.recipe.book.CraftingRecipeCategory;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
 
-public final class GenericRecipe extends SpecialCraftingRecipe {
+public final class GenericRecipe extends CustomRecipe {
     public static final EmptyRegularIngredient EMPTY = new EmptyRegularIngredient();
 
     private final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer;
-    private final ItemStack output;
-    private final RegularIngredient[] ingredients;
-    private final AuxiliaryIngredient<?>[] auxiliaryIngredients;
-
-    private final int width;
-    private final int height;
-    private final int outputIngredient;
+    private Supplier<GenericRecipe> source;
+    private Data data;
 
     private ItemStack result = ItemStack.EMPTY;
     private int room;
 
     private final ImmutableList<IntUnaryOperator> xFunctions = ImmutableList.of(IntUnaryOperator.identity(), i -> this.getWidth() - 1 - i);
 
-    GenericRecipe(final Identifier id, final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final ItemStack output, final RegularIngredient[] ingredients, final AuxiliaryIngredient<?>[] auxiliaryIngredients, final int width, final int height, final int outputIngredient) {
-        super(id, CraftingRecipeCategory.MISC);
+    GenericRecipe(final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final ItemStack output, final RegularIngredient[] ingredients, final AuxiliaryIngredient<?>[] auxiliaryIngredients, final int width, final int height, final int outputIngredient) {
         Preconditions.checkArgument(width > 0, "width must be greater than zero");
         Preconditions.checkArgument(height > 0, "height must be greater than zero");
         this.serializer = Objects.requireNonNull(serializer, "serializer");
-        this.output = Objects.requireNonNull(output, "output");
-        this.ingredients = Objects.requireNonNull(ingredients, "ingredients");
-        this.auxiliaryIngredients = checkIngredients(ingredients, Objects.requireNonNull(auxiliaryIngredients, "auxiliaryIngredients"));
-        this.width = width;
-        this.height = height;
-        this.outputIngredient = outputIngredient;
+        this.data = new Data(
+                Objects.requireNonNull(output, "output"),
+                Objects.requireNonNull(ingredients, "ingredients"),
+                checkIngredients(ingredients, Objects.requireNonNull(auxiliaryIngredients, "auxiliaryIngredients")),
+                width,
+                height,
+                outputIngredient
+        );
         this.room = -1;
+    }
+
+    public GenericRecipe(final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final Supplier<GenericRecipe> source) {
+        this.serializer = Objects.requireNonNull(serializer, "serializer");
+        this.source = Objects.requireNonNull(source, "source");
+        this.room = -1;
+    }
+
+    private Data data() {
+        if (this.data == null) {
+            this.data = this.source.get().data();
+            this.source = null;
+        }
+        return this.data;
+    }
+
+    private record Data(ItemStack output, RegularIngredient[] ingredients, AuxiliaryIngredient<?>[] auxiliaryIngredients, int width, int height, int outputIngredient) {
     }
 
     private int getRoom() {
         if (this.room < 0) {
             int room = 0;
-            for (final RegularIngredient ing : this.ingredients) {
+            for (final RegularIngredient ing : this.data().ingredients()) {
                 if (ing.getInputs().isEmpty()) {
                     room++;
                 }
             }
-            for (final AuxiliaryIngredient<?> aux : this.auxiliaryIngredients) {
+            for (final AuxiliaryIngredient<?> aux : this.data().auxiliaryIngredients()) {
                 if (aux.isRequired()) {
                     room--;
                 }
@@ -74,83 +83,50 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         return this.room;
     }
 
-    private DefaultedList<Ingredient> getDisplayIngredients() {
-        // set regular ingredients according to pattern
-        final DefaultedList<Ingredient> ingredients = DefaultedList.ofSize(9, Ingredient.EMPTY);
-        for (int i = 0; i < this.ingredients.length; i++) {
-            final int x = i % this.width;
-            final int y = i / this.width;
-            final ItemStack[] stacks = this.ingredients[i].getInputs().toArray(new ItemStack[0]);
-            ingredients.set(x + y * 3, Ingredient.ofStacks(stacks));
-        }
-
-        // fill empty slots with required auxiliary ingredients
-        for (int i = 0, slot = 0; slot < ingredients.size(); slot++) {
-            final Ingredient ing = ingredients.get(slot);
-            if (ing.isEmpty()) {
-                while (i < this.auxiliaryIngredients.length) {
-                    final AuxiliaryIngredient<?> aux = this.auxiliaryIngredients[i++];
-                    if (aux.isRequired()) {
-                        final ItemStack[] stacks = aux.getInputs().toArray(new ItemStack[0]);
-                        ingredients.set(slot, Ingredient.ofStacks(stacks));
-                        break;
-                    }
-                }
-            }
-        }
-        return ingredients;
+    @Override
+    public boolean isSpecial() {
+        return this.data().output().isEmpty();
     }
 
     @Override
-    public boolean isIgnoredInRecipeBook() {
-        return this.output.isEmpty();
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return this.serializer.get();
     }
 
     public ItemStack getOutput() {
-        return this.output.copy();
+        return this.data().output().copy();
     }
 
     public RegularIngredient[] getGenericIngredients() {
-        return this.ingredients.clone();
+        return this.data().ingredients().clone();
     }
 
     public AuxiliaryIngredient<?>[] getAuxiliaryIngredients() {
-        return this.auxiliaryIngredients.clone();
+        return this.data().auxiliaryIngredients().clone();
     }
 
     public int getWidth() {
-        return this.width;
+        return this.data().width();
     }
 
     public int getHeight() {
-        return this.height;
+        return this.data().height();
+    }
+
+    public boolean canCraftInDimensions(final int width, final int height) {
+        return this.data().width() <= width
+                && this.data().height() <= height
+                && (this.getRoom() >= 0 || width * height - this.data().width() * this.data().height() + this.getRoom() >= 0);
     }
 
     @Override
-    public DefaultedList<Ingredient> getIngredients() {
-        return this.getDisplayIngredients();
-    }
+    public boolean matches(final CraftingInput inventory, @Nullable final Level world) {
 
-    @Override
-    public boolean fits(final int width, final int height) {
-        return this.width <= width
-                && this.height <= height
-                && (this.getRoom() >= 0 || width * height - this.width * this.height + this.getRoom() >= 0);
-    }
-
-    @Override
-    public boolean matches(final RecipeInputInventory inventory, @Nullable final World world) {
-
-        if (!this.fits(inventory.getWidth(), inventory.getHeight())) {
+        if (!this.canCraftInDimensions(inventory.width(), inventory.height())) {
             return false;
         }
-        final int scanWidth = inventory.getWidth() + 1 - this.width;
-        final int scanHeight = inventory.getHeight() + 1 - this.height;
+        final int scanWidth = inventory.width() + 1 - this.data().width();
+        final int scanHeight = inventory.height() + 1 - this.data().height();
         // iterate over possible origins for recipe (in case it is smaller than the crafting table)
         for (int i = 0, end = scanWidth * scanHeight; i < end; i++) {
             final int x = i % scanWidth;
@@ -171,45 +147,45 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
     }
 
 
-    private ItemStack getResult(final RecipeInputInventory inventory, final int originX, final int originY, final IntUnaryOperator funcX) {
-        final MatchResultRegular[] match = new MatchResultRegular[this.ingredients.length];
+    private ItemStack getResult(final CraftingInput inventory, final int originX, final int originY, final IntUnaryOperator funcX) {
+        final MatchResultRegular[] match = new MatchResultRegular[this.data().ingredients().length];
         final Multimap<AuxiliaryIngredient<?>, MatchResultAuxiliary> auxMatchResults = LinkedListMultimap.create();
         final Map<AuxiliaryIngredient<?>, Integer> auxMatchTotals = new HashMap<>();
         final Set<GenericIngredient<?, ?>> presentCalled = new HashSet<>();
         final List<MatchResultAuxiliary> auxResults = new ArrayList<>();
-        Item item = this.output.getItem();
-        final NbtCompound tag = new NbtCompound();
-        for (int i = 0, w = inventory.getWidth(), size = w * inventory.getHeight(); i < size; i++) {
+        Item item = this.data().output().getItem();
+        final CompoundTag tag = new CompoundTag();
+        for (int i = 0, w = inventory.width(), size = w * inventory.height(); i < size; i++) {
             final int x = i % w;
             final int y = i / w;
             final int ingX = x - originX;
             final int ingY = y - originY;
-            final ItemStack input = inventory.getStack(i);
+            final ItemStack input = inventory.getItem(i);
             if (this.contains(ingX, ingY)) {
-                final int index = funcX.applyAsInt(ingX) + ingY * this.width;
-                final RegularIngredient ingredient = this.ingredients[index];
+                final int index = funcX.applyAsInt(ingX) + ingY * this.data().width();
+                final RegularIngredient ingredient = this.data().ingredients()[index];
                 final MatchResultRegular result = ingredient.matches(input);
                 if (!result.doesMatch()) {
                     return ItemStack.EMPTY;
                 }
                 match[index] = result;
                 result.forMatch(presentCalled, tag);
-                if (index == this.outputIngredient) {
-                    final NbtCompound inputTag = input.getNbt();
+                if (index == this.data().outputIngredient()) {
+                    final CompoundTag inputTag = StackData.get(input);
                     if (inputTag != null) {
                         if (tag.isEmpty()) {
-                            tag.copyFrom(inputTag);
+                            tag.merge(inputTag);
                         } else {
-                            final NbtCompound temp = inputTag.copy();
-                            temp.copyFrom(tag);
-                            tag.copyFrom(temp);
+                            final CompoundTag temp = inputTag.copy();
+                            temp.merge(tag);
+                            tag.merge(temp);
                         }
                     }
                     item = input.getItem();
                 }
             } else if (!EMPTY.matches(input).doesMatch()) {
                 boolean nonAuxiliary = true;
-                for (final AuxiliaryIngredient<?> auxiliaryIngredient : this.auxiliaryIngredients) {
+                for (final AuxiliaryIngredient<?> auxiliaryIngredient : this.data().auxiliaryIngredients()) {
                     final MatchResultAuxiliary result = auxiliaryIngredient.matches(input);
                     if (result.doesMatch()) {
                         if (result.isAtLimit(auxMatchTotals.getOrDefault(result.ingredient, 0))) {
@@ -234,24 +210,24 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         for (final MatchResultAuxiliary result : auxResults) {
             result.notifyAbsence(presentCalled, absentCalled, tag);
         }
-        for (final AuxiliaryIngredient<?> ingredient : this.auxiliaryIngredients) {
+        for (final AuxiliaryIngredient<?> ingredient : this.data().auxiliaryIngredients()) {
             if (ingredient.process(auxMatchResults, tag)) {
                 return ItemStack.EMPTY;
             }
         }
-        final ItemStack output = this.output.isEmpty() ? new ItemStack(item) : this.output.copy();
+        final ItemStack output = this.data().output().isEmpty() ? new ItemStack(item) : this.data().output().copy();
         if (!tag.isEmpty()) {
-            output.setNbt(tag);
+            StackData.set(output, tag);
         }
         return output;
     }
 
     private boolean contains(final int x, final int y) {
-        return x >= 0 && y >= 0 && x < this.width && y < this.height;
+        return x >= 0 && y >= 0 && x < this.data().width() && y < this.data().height();
     }
 
     @Override
-    public ItemStack craft(final RecipeInputInventory inventory, final DynamicRegistryManager registryAccess) {
+    public ItemStack assemble(final CraftingInput inventory) {
         final ItemStack result = this.result;
         return result.isEmpty() ? result : result.copy();
     }
@@ -263,9 +239,9 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
 
         boolean doesMatch();
 
-        void forMatch(final Set<GenericIngredient<?, ?>> called, final NbtCompound nbt);
+        void forMatch(final Set<GenericIngredient<?, ?>> called, final CompoundTag nbt);
 
-        void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final NbtCompound nbt);
+        void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final CompoundTag nbt);
 
         M withParent(final M parent);
     }
@@ -302,7 +278,7 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         }
 
         @Override
-        public void forMatch(final Set<GenericIngredient<?, ?>> called, final NbtCompound nbt) {
+        public void forMatch(final Set<GenericIngredient<?, ?>> called, final CompoundTag nbt) {
             this.ingredient.matched(this.input, nbt);
             if (called.add(this.ingredient)) {
                 this.ingredient.present(nbt);
@@ -310,7 +286,7 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         }
 
         @Override
-        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final NbtCompound nbt) {
+        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final CompoundTag nbt) {
             if (!presentCalled.contains(this.ingredient) && !absentCalled.contains(this.ingredient)) {
                 this.ingredient.absent(nbt);
                 absentCalled.add(this.ingredient);
@@ -335,13 +311,13 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         }
 
         @Override
-        public void forMatch(final Set<GenericIngredient<?, ?>> called, final NbtCompound nbt) {
+        public void forMatch(final Set<GenericIngredient<?, ?>> called, final CompoundTag nbt) {
             super.forMatch(called, nbt);
             this.parent.forMatch(called, nbt);
         }
 
         @Override
-        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final NbtCompound nbt) {
+        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final CompoundTag nbt) {
             super.notifyAbsence(presentCalled, absentCalled, nbt);
             this.parent.notifyAbsence(presentCalled, absentCalled, nbt);
         }
@@ -384,7 +360,7 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         }
 
         @Override
-        public void forMatch(final Set<GenericIngredient<?, ?>> called, final NbtCompound nbt) {
+        public void forMatch(final Set<GenericIngredient<?, ?>> called, final CompoundTag nbt) {
             if (!called.contains(this.ingredient)) {
                 this.ingredient.present(nbt);
                 called.add(this.ingredient);
@@ -392,7 +368,7 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         }
 
         @Override
-        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final NbtCompound nbt) {
+        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final CompoundTag nbt) {
             if (!presentCalled.contains(this.ingredient) && !absentCalled.contains(this.ingredient)) {
                 this.ingredient.absent(nbt);
                 absentCalled.add(this.ingredient);
@@ -425,13 +401,13 @@ public final class GenericRecipe extends SpecialCraftingRecipe {
         }
 
         @Override
-        public void forMatch(final Set<GenericIngredient<?, ?>> called, final NbtCompound nbt) {
+        public void forMatch(final Set<GenericIngredient<?, ?>> called, final CompoundTag nbt) {
             super.forMatch(called, nbt);
             this.parent.forMatch(called, nbt);
         }
 
         @Override
-        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final NbtCompound nbt) {
+        public void notifyAbsence(final Set<GenericIngredient<?, ?>> presentCalled, final Set<GenericIngredient<?, ?>> absentCalled, final CompoundTag nbt) {
             super.notifyAbsence(presentCalled, absentCalled, nbt);
             this.parent.notifyAbsence(presentCalled, absentCalled, nbt);
         }

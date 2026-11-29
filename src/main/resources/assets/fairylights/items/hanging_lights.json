@@ -1,0 +1,31 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fairylights:item/hanging_lights",
+    "tints": [
+      {
+        "type": "fairylights:stack",
+        "kind": "string"
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "hanging_pattern"
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "hanging_pattern",
+        "index": 1
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "hanging_pattern",
+        "index": 2
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "hanging_pattern",
+        "index": 3
+      }
+    ]
+  }
+}
