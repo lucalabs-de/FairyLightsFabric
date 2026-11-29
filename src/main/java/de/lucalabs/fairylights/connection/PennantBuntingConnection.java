@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.connection;
 
+import de.lucalabs.fairylights.util.StackData;
 import de.lucalabs.fairylights.fastener.Fastener;
 import de.lucalabs.fairylights.feature.FeatureType;
 import de.lucalabs.fairylights.feature.Pennant;
@@ -98,7 +99,7 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
         final CompoundTag compound = super.serializeLogic();
         final ListTag patternList = new ListTag();
         for (final ItemStack entry : this.pattern) {
-            patternList.add(entry.save(new CompoundTag()));
+            patternList.add(StackData.writeStack(entry));
         }
         compound.put("pattern", patternList);
         return compound;
@@ -108,9 +109,9 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
     public void deserializeLogic(final CompoundTag compound) {
         super.deserializeLogic(compound);
         this.pattern = new ArrayList<>();
-        final ListTag patternList = compound.getList("pattern", Tag.TAG_COMPOUND);
+        final ListTag patternList = compound.getListOrEmpty("pattern");
         for (int i = 0; i < patternList.size(); i++) {
-            this.pattern.add(ItemStack.of(patternList.getCompound(i)));
+            this.pattern.add(StackData.readStack(patternList.get(i)));
         }
     }
 }

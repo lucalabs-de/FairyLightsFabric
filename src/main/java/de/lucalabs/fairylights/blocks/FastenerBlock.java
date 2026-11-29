@@ -3,8 +3,10 @@ package de.lucalabs.fairylights.blocks;
 import de.lucalabs.fairylights.blocks.entity.FairyLightBlockEntities;
 import de.lucalabs.fairylights.blocks.entity.FastenerBlockEntity;
 import de.lucalabs.fairylights.components.FairyLightComponents;
-import net.minecraft.block.*;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -38,12 +40,19 @@ public final class FastenerBlock extends DirectionalBlock implements EntityBlock
     private static final VoxelShape DOWN_BOX = Block.box(6.0D, 12.0D, 6.0D, 10.0D, 16.0D, 10.0D);
     private static final VoxelShape UP_BOX = Block.box(6.0D, 0.0D, 6.0D, 10.0D, 4.0D, 10.0D);
 
-    public FastenerBlock(final Block.Settings properties) {
+    public static final MapCodec<FastenerBlock> CODEC = simpleCodec(FastenerBlock::new);
+
+    public FastenerBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(TRIGGERED, false)
         );
+    }
+
+    @Override
+    protected MapCodec<FastenerBlock> codec() {
+        return CODEC;
     }
 
     @SuppressWarnings("unchecked")
@@ -83,19 +92,19 @@ public final class FastenerBlock extends DirectionalBlock implements EntityBlock
 
     @SuppressWarnings("deprecation")
     @Override
-    public BlockState rotate(final BlockState state, final Rotation rot) {
+    protected BlockState rotate(final BlockState state, final Rotation rot) {
         return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public BlockState mirror(final BlockState state, final Mirror mirrorIn) {
+    protected BlockState mirror(final BlockState state, final Mirror mirrorIn) {
         return state.setValue(FACING, mirrorIn.mirror(state.getValue(FACING)));
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public VoxelShape getShape(final BlockState state, final BlockGetter worldIn, final BlockPos pos, final CollisionContext context) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter worldIn, final BlockPos pos, final CollisionContext context) {
         return switch (state.getValue(FACING)) {
             case NORTH -> NORTH_BOX;
             case SOUTH -> SOUTH_BOX;
@@ -126,27 +135,7 @@ public final class FastenerBlock extends DirectionalBlock implements EntityBlock
 
     @SuppressWarnings("deprecation")
     @Override
-    public void onRemove(
-            final BlockState state,
-            final Level world,
-            final BlockPos pos,
-            final BlockState newState,
-            final boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            final BlockEntity entity = world.getBlockEntity(pos);
-            if (entity instanceof FastenerBlockEntity) {
-                FairyLightComponents.FASTENER.get(entity).get().ifPresent(f -> {
-                    f.remove();
-                    f.dropItems(world, pos);
-                });
-            }
-            super.onRemove(state, world, pos, newState, isMoving);
-        }
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean canSurvive(final BlockState state, final LevelReader world, final BlockPos pos) {
+    protected boolean canSurvive(final BlockState state, final LevelReader world, final BlockPos pos) {
         final Direction facing = state.getValue(FACING);
         final BlockPos attachedPos = pos.relative(facing.getOpposite());
         final BlockState attachedState = world.getBlockState(attachedPos);
@@ -172,12 +161,12 @@ public final class FastenerBlock extends DirectionalBlock implements EntityBlock
 
     @SuppressWarnings("deprecation")
     @Override
-    public void neighborChanged(
+    protected void neighborChanged(
             final BlockState state,
             final Level world,
             final BlockPos pos,
             final Block blockIn,
-            final BlockPos fromPos,
+            @Nullable final Orientation orientation,
             final boolean isMoving) {
         if (state.canSurvive(world, pos)) {
             final boolean receivingPower = world.hasNeighborSignal(pos);

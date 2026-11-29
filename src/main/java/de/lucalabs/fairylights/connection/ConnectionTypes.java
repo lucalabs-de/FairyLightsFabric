@@ -5,7 +5,7 @@ import de.lucalabs.fairylights.items.FairyLightItems;
 import de.lucalabs.fairylights.registries.FairyLightRegistries;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class ConnectionTypes {
 
@@ -29,7 +29,7 @@ public final class ConnectionTypes {
     }
 
     private static <T extends ConnectionType<?>> T register(final String name, Supplier<T> supplier) {
-        ResourceLocation identifier = ResourceLocation.tryBuild(FairyLights.ID, name);
+        Identifier identifier = Identifier.tryBuild(FairyLights.ID, name);
         return Registry.register(FairyLightRegistries.CONNECTION_TYPES, identifier, supplier.get());
     }
 

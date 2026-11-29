@@ -4,7 +4,7 @@ import de.lucalabs.fairylights.FairyLights;
 import de.lucalabs.fairylights.components.FairyLightComponents;
 import de.lucalabs.fairylights.entity.FenceFastenerEntity;
 import de.lucalabs.fairylights.items.ConnectionItem;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -13,7 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +64,7 @@ public final class ServerEventHandler {
         }
 
         if (checkHanging) {
-            final HangingEntity entity = FenceFastenerEntity.findHanging(world, pos);
+            final BlockAttachedEntity entity = FenceFastenerEntity.findHanging(world, pos);
             if (entity != null && !(entity instanceof LeashFenceKnotEntity)) {
                 return shouldFail ? InteractionResult.FAIL : InteractionResult.SUCCESS;
 //                event.setCanceled(true);
@@ -78,7 +78,7 @@ public final class ServerEventHandler {
         FairyLights.LOGGER.info("initializing event listener");
         UseBlockCallback.EVENT.register(ServerEventHandler::onRightClickBlock);
 
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(((player, origin, dest) -> {
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(((player, origin, dest) -> {
             FairyLights.LOGGER.info("changed dimension to {}", dest.dimension());
             FairyLightComponents.FASTENER.get(player).get().ifPresent(f -> f.setWorld(dest));
         }));

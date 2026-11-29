@@ -1,22 +1,28 @@
 package de.lucalabs.fairylights.components;
 
 import de.lucalabs.fairylights.fastener.Fastener;
-import dev.onyxstudios.cca.api.v3.component.sync.AutoSyncedComponent;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 
 public final class FastenerComponent extends GenericComponent<Fastener<?>> implements AutoSyncedComponent {
 
+    private static final String DATA_KEY = "fastener";
+
     @Override
-    public void readFromNbt(CompoundTag nbtCompound) {
+    public void readData(ValueInput input) {
         if (delegate != null) {
-            delegate.readFromNbt(nbtCompound);
+            input.read(DATA_KEY, CompoundTag.CODEC).ifPresent(delegate::readFromNbt);
         }
     }
 
     @Override
-    public void writeToNbt(CompoundTag nbtCompound) {
+    public void writeData(ValueOutput output) {
         if (delegate != null) {
-            delegate.writeToNbt(nbtCompound);
+            final CompoundTag tag = new CompoundTag();
+            delegate.writeToNbt(tag);
+            output.store(DATA_KEY, CompoundTag.CODEC, tag);
         }
     }
 

@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.items.crafting;
 
+import de.lucalabs.fairylights.util.StackData;
 import com.google.common.collect.ImmutableList;
 import de.lucalabs.fairylights.FairyLights;
 import de.lucalabs.fairylights.items.DyeableItem;
@@ -15,7 +16,7 @@ import de.lucalabs.fairylights.util.OreDictUtils;
 import de.lucalabs.fairylights.util.Tags;
 import de.lucalabs.fairylights.util.Utils;
 import de.lucalabs.fairylights.util.styled.StyledString;
-import java.util.Arrays;
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -26,127 +27,126 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 
 public final class FairyLightCraftingRecipes {
 
     public static final RecipeSerializer<GenericRecipe> HANGING_LIGHTS = register(
             "crafting_special_hanging_lights",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createHangingLights));
+            () -> serializer(FairyLightCraftingRecipes::createHangingLights));
 
     public static final RecipeSerializer<GenericRecipe> HANGING_LIGHTS_AUGMENTATION = register(
             "crafting_special_hanging_lights_augmentation",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createHangingLightsAugmentation));
+            () -> serializer(FairyLightCraftingRecipes::createHangingLightsAugmentation));
 
     public static final RecipeSerializer<GenericRecipe> PENNANT_BUNTING = register(
             "crafting_special_pennant_bunting",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createPennantBunting));
+            () -> serializer(FairyLightCraftingRecipes::createPennantBunting));
 
     public static final RecipeSerializer<GenericRecipe> PENNANT_BUNTING_AUGMENTATION = register(
             "crafting_special_pennant_bunting_augmentation",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createPennantBuntingAugmentation));
+            () -> serializer(FairyLightCraftingRecipes::createPennantBuntingAugmentation));
 
     public static final RecipeSerializer<GenericRecipe> TINSEL_GARLAND = register(
             "crafting_special_tinsel_garland",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createTinselGarland));
+            () -> serializer(FairyLightCraftingRecipes::createTinselGarland));
 
     public static final RecipeSerializer<GenericRecipe> TRIANGLE_PENNANT = register(
             "crafting_special_triangle_pennant",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createTrianglePennant));
+            () -> serializer(FairyLightCraftingRecipes::createTrianglePennant));
 
     public static final RecipeSerializer<GenericRecipe> SQUARE_PENNANT = register(
             "crafting_special_square_pennant",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createSquarePennant));
+            () -> serializer(FairyLightCraftingRecipes::createSquarePennant));
 
     public static final RecipeSerializer<GenericRecipe> FAIRY_LIGHT = register(
             "crafting_special_fairy_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createFairyLight));
+            () -> serializer(FairyLightCraftingRecipes::createFairyLight));
 
     public static final RecipeSerializer<GenericRecipe> PAPER_LANTERN = register(
             "crafting_special_paper_lantern",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createPaperLantern));
+            () -> serializer(FairyLightCraftingRecipes::createPaperLantern));
 
     public static final RecipeSerializer<GenericRecipe> ORB_LANTERN = register(
             "crafting_special_orb_lantern",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createOrbLantern));
+            () -> serializer(FairyLightCraftingRecipes::createOrbLantern));
 
     public static final RecipeSerializer<GenericRecipe> FLOWER_LIGHT = register(
             "crafting_special_flower_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createFlowerLight));
+            () -> serializer(FairyLightCraftingRecipes::createFlowerLight));
 
     public static final RecipeSerializer<GenericRecipe> CANDLE_LANTERN_LIGHT = register(
             "crafting_special_candle_lantern_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createCandleLanternLight));
+            () -> serializer(FairyLightCraftingRecipes::createCandleLanternLight));
 
     public static final RecipeSerializer<GenericRecipe> JACK_O_LANTERN = register(
             "crafting_special_jack_o_lantern",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createJackOLantern));
+            () -> serializer(FairyLightCraftingRecipes::createJackOLantern));
 
     public static final RecipeSerializer<GenericRecipe> SKULL_LIGHT = register(
             "crafting_special_skull_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createSkullLight));
+            () -> serializer(FairyLightCraftingRecipes::createSkullLight));
 
     public static final RecipeSerializer<GenericRecipe> GHOST_LIGHT = register(
             "crafting_special_ghost_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createGhostLight));
+            () -> serializer(FairyLightCraftingRecipes::createGhostLight));
 
     public static final RecipeSerializer<GenericRecipe> SPIDER_LIGHT = register(
             "crafting_special_spider_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createSpiderLight));
+            () -> serializer(FairyLightCraftingRecipes::createSpiderLight));
 
     public static final RecipeSerializer<GenericRecipe> WITCH_LIGHT = register(
             "crafting_special_witch_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createWitchLight));
+            () -> serializer(FairyLightCraftingRecipes::createWitchLight));
 
     public static final RecipeSerializer<GenericRecipe> SNOWFLAKE_LIGHT = register(
             "crafting_special_snowflake_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createSnowflakeLight));
+            () -> serializer(FairyLightCraftingRecipes::createSnowflakeLight));
 
     public static final RecipeSerializer<GenericRecipe> HEART_LIGHT = register(
             "crafting_special_heart_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createHeartLight));
+            () -> serializer(FairyLightCraftingRecipes::createHeartLight));
 
     public static final RecipeSerializer<GenericRecipe> MOON_LIGHT = register(
             "crafting_special_moon_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createMoonLight));
+            () -> serializer(FairyLightCraftingRecipes::createMoonLight));
 
     public static final RecipeSerializer<GenericRecipe> STAR_LIGHT = register(
             "crafting_special_star_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createStarLight));
+            () -> serializer(FairyLightCraftingRecipes::createStarLight));
 
     public static final RecipeSerializer<GenericRecipe> ICICLE_LIGHTS = register(
             "crafting_special_icicle_lights",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createIcicleLights));
+            () -> serializer(FairyLightCraftingRecipes::createIcicleLights));
 
     public static final RecipeSerializer<GenericRecipe> METEOR_LIGHT = register(
             "crafting_special_meteor_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createMeteorLight));
+            () -> serializer(FairyLightCraftingRecipes::createMeteorLight));
 
     public static final RecipeSerializer<GenericRecipe> LIGHT_TWINKLE = register(
             "crafting_special_light_twinkle",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createLightTwinkle));
+            () -> serializer(FairyLightCraftingRecipes::createLightTwinkle));
 
     public static final RecipeSerializer<GenericRecipe> COLOR_CHANGING_LIGHT = register(
             "crafting_special_color_changing_light",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createColorChangingLight));
+            () -> serializer(FairyLightCraftingRecipes::createColorChangingLight));
 
     public static final RecipeSerializer<GenericRecipe> EDIT_COLOR = register(
             "crafting_special_edit_color",
-            () -> new SimpleCraftingRecipeSerializer<>(FairyLightCraftingRecipes::createDyeColor));
+            () -> serializer(FairyLightCraftingRecipes::createDyeColor));
 
-    public static final RecipeSerializer<CustomRecipe> COPY_COLOR = register(
+    public static final RecipeSerializer<CopyColorRecipe> COPY_COLOR = register(
             "crafting_special_copy_color",
-            () -> new SimpleCraftingRecipeSerializer<>(CopyColorRecipe::new));
+            () -> serializer(CopyColorRecipe::new));
 
     public static final RegularIngredient DYE_SUBTYPE_INGREDIENT = new BasicRegularIngredient(LazyTagIngredient.of(Tags.DYES)) {
         @Override
@@ -168,8 +168,8 @@ public final class FairyLightCraftingRecipes {
     private FairyLightCraftingRecipes() {}
 
 
-    private static GenericRecipe createDyeColor(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> EDIT_COLOR)
+    private static GenericRecipe createDyeColor() {
+        return new GenericRecipeBuilder(() -> EDIT_COLOR)
                 .withShape("I")
                 .withIngredient('I', Tags.DYEABLE).withOutput('I')
                 .withAuxiliaryIngredient(new BasicAuxiliaryIngredient<Blender>(LazyTagIngredient.of(Tags.DYES), true, 8) {
@@ -192,8 +192,8 @@ public final class FairyLightCraftingRecipes {
                 .build();
     }
 
-    private static GenericRecipe createLightTwinkle(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> LIGHT_TWINKLE)
+    private static GenericRecipe createLightTwinkle() {
+        return new GenericRecipeBuilder(() -> LIGHT_TWINKLE)
                 .withShape("L")
                 .withIngredient('L', Tags.TWINKLING_LIGHTS).withOutput('L')
                 .withAuxiliaryIngredient(new InertBasicAuxiliaryIngredient(Ingredient.of(Items.GLOWSTONE_DUST), true, 1) {
@@ -221,8 +221,8 @@ public final class FairyLightCraftingRecipes {
                 .build();
     }
 
-    private static GenericRecipe createColorChangingLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> COLOR_CHANGING_LIGHT)
+    private static GenericRecipe createColorChangingLight() {
+        return new GenericRecipeBuilder(() -> COLOR_CHANGING_LIGHT)
                 .withShape("IG")
                 .withIngredient('I', Tags.DYEABLE_LIGHTS).withOutput('I')
                 .withIngredient('G', Items.GOLD_NUGGET)
@@ -240,8 +240,8 @@ public final class FairyLightCraftingRecipes {
                     @Override
                     public boolean finish(final ListTag data, final CompoundTag nbt) {
                         if (!data.isEmpty()) {
-                            if (nbt.contains("color", Tag.TAG_INT)) {
-                                data.add(0, IntTag.valueOf(nbt.getInt("color")));
+                            if (nbt.contains("color")) {
+                                data.add(0, IntTag.valueOf(nbt.getIntOr("color", 0)));
                                 nbt.remove("color");
                             }
                             nbt.put("colors", data);
@@ -252,8 +252,8 @@ public final class FairyLightCraftingRecipes {
                 .build();
     }
 
-    private static GenericRecipe createHangingLights(ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> HANGING_LIGHTS, FairyLightItems.HANGING_LIGHTS)
+    private static GenericRecipe createHangingLights() {
+        return new GenericRecipeBuilder(() -> HANGING_LIGHTS, FairyLightItems.HANGING_LIGHTS)
                 .withShape("I-I")
                 .withIngredient('I', Items.IRON_INGOT)
                 .withIngredient('-', Items.STRING)
@@ -261,7 +261,7 @@ public final class FairyLightCraftingRecipes {
                 .withAuxiliaryIngredient(new InertBasicAuxiliaryIngredient(LazyTagIngredient.of(Tags.DYES_WHITE), false, 1) {
                     @Override
                     public ImmutableList<ImmutableList<ItemStack>> getInput(final ItemStack output) {
-                        final CompoundTag tag = output.getTag();
+                        final CompoundTag tag = StackData.get(output);
                         return tag != null && HangingLightsConnectionItem.getString(tag) == StringTypes.WHITE_STRING ? super.getInput(output) : ImmutableList.of();
                     }
 
@@ -285,8 +285,8 @@ public final class FairyLightCraftingRecipes {
     }
 
     private static boolean useInputsForTagBool(final ItemStack output, final String key, final boolean value) {
-        final CompoundTag compound = output.getTag();
-        return compound != null && compound.getBoolean(key) == value;
+        final CompoundTag compound = StackData.get(output);
+        return compound != null && compound.getBooleanOr(key, false) == value;
     }
 
     /*
@@ -294,16 +294,16 @@ public final class FairyLightCraftingRecipes {
      *  different recipe layouts the the input ingredients can be generated for so I could show applying a
      *  new light pattern as well.
      */
-    private static GenericRecipe createHangingLightsAugmentation(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> HANGING_LIGHTS_AUGMENTATION, FairyLightItems.HANGING_LIGHTS)
+    private static GenericRecipe createHangingLightsAugmentation() {
+        return new GenericRecipeBuilder(() -> HANGING_LIGHTS_AUGMENTATION, FairyLightItems.HANGING_LIGHTS)
                 .withShape("F")
                 .withIngredient('F', new BasicRegularIngredient(Ingredient.of(FairyLightItems.HANGING_LIGHTS)) {
                     @Override
                     public ImmutableList<ItemStack> getInputs() {
-                        return Arrays.stream(this.ingredient.getItems())
-                                .map(ItemStack::copy)
+                        return this.ingredient.items()
+                                .map(ItemStack::new)
                                 .flatMap(stack -> {
-                                    stack.setTag(new CompoundTag());
+                                    StackData.set(stack, new CompoundTag());
                                     return makeHangingLightsExamples(stack).stream();
                                 }).collect(ImmutableList.toImmutableList());
                     }
@@ -311,7 +311,7 @@ public final class FairyLightCraftingRecipes {
                     @Override
                     public ImmutableList<ImmutableList<ItemStack>> getInput(final ItemStack output) {
                         final ItemStack stack = output.copy();
-                        final CompoundTag compound = stack.getTag();
+                        final CompoundTag compound = StackData.get(stack);
                         if (compound == null) {
                             return ImmutableList.of();
                         }
@@ -321,7 +321,7 @@ public final class FairyLightCraftingRecipes {
 
                     @Override
                     public void matched(final ItemStack ingredient, final CompoundTag nbt) {
-                        final CompoundTag compound = ingredient.getTag();
+                        final CompoundTag compound = StackData.get(ingredient);
                         if (compound != null) {
                             nbt.merge(compound);
                         }
@@ -353,23 +353,20 @@ public final class FairyLightCraftingRecipes {
 
     public static ItemStack makeHangingLights(final ItemStack base, final DyeColor... colors) {
         final ItemStack stack = base.copy();
-        CompoundTag compound = stack.getTag();
+        final CompoundTag compound = StackData.getOrEmpty(stack);
         final ListTag lights = new ListTag();
         for (final DyeColor color : colors) {
-            lights.add(DyeableItem.setColor(new ItemStack(FairyLightItems.FAIRY_LIGHT), color).save(new CompoundTag()));
-        }
-        if (compound == null) {
-            compound = new CompoundTag();
-            stack.setTag(compound);
+            lights.add(StackData.writeStack(DyeableItem.setColor(new ItemStack(FairyLightItems.FAIRY_LIGHT), color)));
         }
         compound.put("pattern", lights);
         HangingLightsConnectionItem.setString(compound, StringTypes.BLACK_STRING);
+        StackData.set(stack, compound);
         return stack;
     }
 
 
-    private static GenericRecipe createPennantBunting(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> PENNANT_BUNTING, FairyLightItems.PENNANT_BUNTING)
+    private static GenericRecipe createPennantBunting() {
+        return new GenericRecipeBuilder(() -> PENNANT_BUNTING, FairyLightItems.PENNANT_BUNTING)
                 .withShape("I-I")
                 .withIngredient('I', Items.IRON_INGOT)
                 .withIngredient('-', Items.STRING)
@@ -377,8 +374,8 @@ public final class FairyLightCraftingRecipes {
                 .build();
     }
 
-    private static GenericRecipe createTinselGarland(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> TINSEL_GARLAND, FairyLightItems.TINSEL)
+    private static GenericRecipe createTinselGarland() {
+        return new GenericRecipeBuilder(() -> TINSEL_GARLAND, FairyLightItems.TINSEL)
                 .withShape(" P ", "I-I", " D ")
                 .withIngredient('P', Items.PAPER)
                 .withIngredient('I', Items.IRON_INGOT)
@@ -387,23 +384,23 @@ public final class FairyLightCraftingRecipes {
                 .build();
     }
 
-    private static GenericRecipe createPennantBuntingAugmentation(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return new GenericRecipeBuilder(name, () -> PENNANT_BUNTING_AUGMENTATION, FairyLightItems.PENNANT_BUNTING)
+    private static GenericRecipe createPennantBuntingAugmentation() {
+        return new GenericRecipeBuilder(() -> PENNANT_BUNTING_AUGMENTATION, FairyLightItems.PENNANT_BUNTING)
                 .withShape("B")
                 .withIngredient('B', new BasicRegularIngredient(Ingredient.of(FairyLightItems.PENNANT_BUNTING)) {
                     @Override
                     public ImmutableList<ItemStack> getInputs() {
-                        return Arrays.stream(this.ingredient.getItems())
-                                .map(ItemStack::copy)
+                        return this.ingredient.items()
+                                .map(ItemStack::new)
                                 .flatMap(stack -> {
-                                    stack.setTag(new CompoundTag());
+                                    StackData.set(stack, new CompoundTag());
                                     return makePennantExamples(stack).stream();
                                 }).collect(ImmutableList.toImmutableList());
                     }
 
                     @Override
                     public ImmutableList<ImmutableList<ItemStack>> getInput(final ItemStack output) {
-                        final CompoundTag compound = output.getTag();
+                        final CompoundTag compound = StackData.get(output);
                         if (compound == null) {
                             return ImmutableList.of();
                         }
@@ -412,7 +409,7 @@ public final class FairyLightCraftingRecipes {
 
                     @Override
                     public void matched(final ItemStack ingredient, final CompoundTag nbt) {
-                        final CompoundTag compound = ingredient.getTag();
+                        final CompoundTag compound = StackData.get(ingredient);
                         if (compound != null) {
                             nbt.merge(compound);
                         }
@@ -433,24 +430,21 @@ public final class FairyLightCraftingRecipes {
 
     public static ItemStack makePennant(final ItemStack base, final DyeColor... colors) {
         final ItemStack stack = base.copy();
-        CompoundTag compound = stack.getTag();
+        final CompoundTag compound = StackData.getOrEmpty(stack);
         final ListTag pennants = new ListTag();
         for (final DyeColor color : colors) {
             final ItemStack pennant = new ItemStack(FairyLightItems.TRIANGLE_PENNANT);
             DyeableItem.setColor(pennant, color);
-            pennants.add(pennant.save(new CompoundTag()));
-        }
-        if (compound == null) {
-            compound = new CompoundTag();
-            stack.setTag(compound);
+            pennants.add(StackData.writeStack(pennant));
         }
         compound.put("pattern", pennants);
         compound.put("text", StyledString.serialize(new StyledString()));
+        StackData.set(stack, compound);
         return stack;
     }
 
-    private static GenericRecipe createPennant(final ResourceLocation name, final Supplier<RecipeSerializer<GenericRecipe>> serializer, final Item item, final String pattern) {
-        return new GenericRecipeBuilder(name, serializer, item)
+    private static GenericRecipe createPennant(final Supplier<RecipeSerializer<GenericRecipe>> serializer, final Item item, final String pattern) {
+        return new GenericRecipeBuilder(serializer, item)
                 .withShape("- -", "PDP", pattern)
                 .withIngredient('P', Items.PAPER)
                 .withIngredient('-', Items.STRING)
@@ -458,38 +452,38 @@ public final class FairyLightCraftingRecipes {
                 .build();
     }
 
-    private static GenericRecipe createTrianglePennant(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createPennant(name, () -> TRIANGLE_PENNANT, FairyLightItems.TRIANGLE_PENNANT, " P ");
+    private static GenericRecipe createTrianglePennant() {
+        return createPennant(() -> TRIANGLE_PENNANT, FairyLightItems.TRIANGLE_PENNANT, " P ");
     }
 
-    private static GenericRecipe createSquarePennant(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createPennant(name, () -> SQUARE_PENNANT, FairyLightItems.SQUARE_PENNANT, "PPP");
+    private static GenericRecipe createSquarePennant() {
+        return createPennant(() -> SQUARE_PENNANT, FairyLightItems.SQUARE_PENNANT, "PPP");
     }
 
-    private static GenericRecipe createFairyLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> FAIRY_LIGHT, () -> FairyLightItems.FAIRY_LIGHT, b -> b
+    private static GenericRecipe createFairyLight() {
+        return createLight(() -> FAIRY_LIGHT, () -> FairyLightItems.FAIRY_LIGHT, b -> b
                 .withShape(" I ", "IDI", " G ")
                 .withIngredient('G', Items.GLASS_PANE)
         );
     }
 
-    private static GenericRecipe createPaperLantern(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> PAPER_LANTERN, () -> FairyLightItems.PAPER_LANTERN, b -> b
+    private static GenericRecipe createPaperLantern() {
+        return createLight(() -> PAPER_LANTERN, () -> FairyLightItems.PAPER_LANTERN, b -> b
                 .withShape(" I ", "PDP", "PPP")
                 .withIngredient('P', Items.PAPER)
         );
     }
 
-    private static GenericRecipe createOrbLantern(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> ORB_LANTERN, () -> FairyLightItems.ORB_LANTERN, b -> b
+    private static GenericRecipe createOrbLantern() {
+        return createLight(() -> ORB_LANTERN, () -> FairyLightItems.ORB_LANTERN, b -> b
                 .withShape(" I ", "SDS", " W ")
                 .withIngredient('S', Items.STRING)
                 .withIngredient('W', Items.WHITE_WOOL)
         );
     }
 
-    private static GenericRecipe createFlowerLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> FLOWER_LIGHT, () -> FairyLightItems.FLOWER_LIGHT, b -> b
+    private static GenericRecipe createFlowerLight() {
+        return createLight(() -> FLOWER_LIGHT, () -> FairyLightItems.FLOWER_LIGHT, b -> b
                 .withShape(" I ", "RDB", " Y ")
                 .withIngredient('R', Items.POPPY)
                 .withIngredient('Y', Items.DANDELION)
@@ -497,15 +491,15 @@ public final class FairyLightCraftingRecipes {
         );
     }
 
-    private static GenericRecipe createCandleLanternLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> CANDLE_LANTERN_LIGHT, () -> FairyLightItems.CANDLE_LANTERN_LIGHT, b -> b
+    private static GenericRecipe createCandleLanternLight() {
+        return createLight(() -> CANDLE_LANTERN_LIGHT, () -> FairyLightItems.CANDLE_LANTERN_LIGHT, b -> b
                 .withShape(" I ", "GDG", "IGI")
                 .withIngredient('G', Items.GOLD_NUGGET)
         );
     }
 
-    private static GenericRecipe createJackOLantern(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> JACK_O_LANTERN, () -> FairyLightItems.JACK_O_LANTERN, b -> b
+    private static GenericRecipe createJackOLantern() {
+        return createLight(() -> JACK_O_LANTERN, () -> FairyLightItems.JACK_O_LANTERN, b -> b
                 .withShape(" I ", "SDS", "GPG")
                 .withIngredient('S', ItemTags.WOODEN_SLABS)
                 .withIngredient('G', Items.TORCH)
@@ -513,23 +507,23 @@ public final class FairyLightCraftingRecipes {
         );
     }
 
-    private static GenericRecipe createSkullLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> SKULL_LIGHT, () -> FairyLightItems.SKULL_LIGHT, b -> b
+    private static GenericRecipe createSkullLight() {
+        return createLight(() -> SKULL_LIGHT, () -> FairyLightItems.SKULL_LIGHT, b -> b
                 .withShape(" I ", "IDI", " B ")
                 .withIngredient('B', Items.BONE)
         );
     }
 
-    private static GenericRecipe createGhostLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> GHOST_LIGHT, () -> FairyLightItems.GHOST_LIGHT, b -> b
+    private static GenericRecipe createGhostLight() {
+        return createLight(() -> GHOST_LIGHT, () -> FairyLightItems.GHOST_LIGHT, b -> b
                 .withShape(" I ", "PDP", "IGI")
                 .withIngredient('P', Items.PAPER)
                 .withIngredient('G', Items.WHITE_STAINED_GLASS_PANE)
         );
     }
 
-    private static GenericRecipe createSpiderLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> SPIDER_LIGHT, () -> FairyLightItems.SPIDER_LIGHT, b -> b
+    private static GenericRecipe createSpiderLight() {
+        return createLight(() -> SPIDER_LIGHT, () -> FairyLightItems.SPIDER_LIGHT, b -> b
                 .withShape(" I ", "WDW", "SES")
                 .withIngredient('W', Items.COBWEB)
                 .withIngredient('S', Items.STRING)
@@ -537,8 +531,8 @@ public final class FairyLightCraftingRecipes {
         );
     }
 
-    private static GenericRecipe createWitchLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> WITCH_LIGHT, () -> FairyLightItems.WITCH_LIGHT, b -> b
+    private static GenericRecipe createWitchLight() {
+        return createLight(() -> WITCH_LIGHT, () -> FairyLightItems.WITCH_LIGHT, b -> b
                 .withShape(" I ", "BDW", " S ")
                 .withIngredient('B', Items.GLASS_BOTTLE)
                 .withIngredient('W', Items.WHEAT)
@@ -546,23 +540,23 @@ public final class FairyLightCraftingRecipes {
         );
     }
 
-    private static GenericRecipe createSnowflakeLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> SNOWFLAKE_LIGHT, () -> FairyLightItems.SNOWFLAKE_LIGHT, b -> b
+    private static GenericRecipe createSnowflakeLight() {
+        return createLight(() -> SNOWFLAKE_LIGHT, () -> FairyLightItems.SNOWFLAKE_LIGHT, b -> b
                 .withShape(" I ", "SDS", " G ")
                 .withIngredient('S', Items.SNOWBALL)
                 .withIngredient('G', Items.WHITE_STAINED_GLASS_PANE)
         );
     }
 
-    private static GenericRecipe createHeartLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> HEART_LIGHT, () -> FairyLightItems.HEART_LIGHT, b -> b
+    private static GenericRecipe createHeartLight() {
+        return createLight(() -> HEART_LIGHT, () -> FairyLightItems.HEART_LIGHT, b -> b
                 .withShape(" I ", "IDI", " G ")
                 .withIngredient('G', Items.RED_STAINED_GLASS_PANE)
         );
     }
 
-    private static GenericRecipe createMoonLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> MOON_LIGHT, () -> FairyLightItems.MOON_LIGHT, b -> b
+    private static GenericRecipe createMoonLight() {
+        return createLight(() -> MOON_LIGHT, () -> FairyLightItems.MOON_LIGHT, b -> b
                 .withShape(" I ", "GDG", " C ")
                 .withIngredient('G', Items.WHITE_STAINED_GLASS_PANE)
                 .withIngredient('C', Items.CLOCK)
@@ -570,32 +564,32 @@ public final class FairyLightCraftingRecipes {
     }
 
 
-    private static GenericRecipe createStarLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> STAR_LIGHT, () -> FairyLightItems.STAR_LIGHT, b -> b
+    private static GenericRecipe createStarLight() {
+        return createLight(() -> STAR_LIGHT, () -> FairyLightItems.STAR_LIGHT, b -> b
                 .withShape(" I ", "PDP", " G ")
                 .withIngredient('P', Items.WHITE_STAINED_GLASS_PANE)
                 .withIngredient('G', Items.GOLD_NUGGET)
         );
     }
 
-    private static GenericRecipe createIcicleLights(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> ICICLE_LIGHTS, () -> FairyLightItems.ICICLE_LIGHTS, b -> b
+    private static GenericRecipe createIcicleLights() {
+        return createLight(() -> ICICLE_LIGHTS, () -> FairyLightItems.ICICLE_LIGHTS, b -> b
                 .withShape(" I ", "GDG", " B ")
                 .withIngredient('G', Items.GLASS_PANE)
                 .withIngredient('B', Items.WATER_BUCKET)
         );
     }
 
-    private static GenericRecipe createMeteorLight(final ResourceLocation name, CraftingBookCategory craftingBookCategory) {
-        return createLight(name, () -> METEOR_LIGHT, () -> FairyLightItems.METEOR_LIGHT, b -> b
+    private static GenericRecipe createMeteorLight() {
+        return createLight(() -> METEOR_LIGHT, () -> FairyLightItems.METEOR_LIGHT, b -> b
                 .withShape(" I ", "GDG", "IPI")
                 .withIngredient('G', Items.GLOWSTONE_DUST)
                 .withIngredient('P', Items.PAPER)
         );
     }
 
-    private static GenericRecipe createLight(final ResourceLocation name, final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final Supplier<? extends Item> variant, final UnaryOperator<GenericRecipeBuilder> recipe) {
-        return recipe.apply(new GenericRecipeBuilder(name, serializer))
+    private static GenericRecipe createLight(final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final Supplier<? extends Item> variant, final UnaryOperator<GenericRecipeBuilder> recipe) {
+        return recipe.apply(new GenericRecipeBuilder(serializer))
                 .withIngredient('I', Items.IRON_INGOT)
                 .withIngredient('D', DYE_SUBTYPE_INGREDIENT)
                 .withOutput(variant.get(), 4)
@@ -609,17 +603,17 @@ public final class FairyLightCraftingRecipes {
 
         @Override
         public ImmutableList<ImmutableList<ItemStack>> getInput(final ItemStack output) {
-            final CompoundTag compound = output.getTag();
+            final CompoundTag compound = StackData.get(output);
             if (compound == null) {
                 return ImmutableList.of();
             }
-            final ListTag pattern = compound.getList("pattern", Tag.TAG_COMPOUND);
+            final ListTag pattern = compound.getListOrEmpty("pattern");
             if (pattern.isEmpty()) {
                 return ImmutableList.of();
             }
             final ImmutableList.Builder<ImmutableList<ItemStack>> lights = ImmutableList.builder();
             for (int i = 0; i < pattern.size(); i++) {
-                lights.add(ImmutableList.of(ItemStack.of(pattern.getCompound(i))));
+                lights.add(ImmutableList.of(StackData.readStack(pattern.get(i))));
             }
             return lights.build();
         }
@@ -636,7 +630,7 @@ public final class FairyLightCraftingRecipes {
 
         @Override
         public void consume(final ListTag patternList, final ItemStack ingredient) {
-            patternList.add(ingredient.save(new CompoundTag()));
+            patternList.add(StackData.writeStack(ingredient));
         }
 
         @Override
@@ -660,17 +654,17 @@ public final class FairyLightCraftingRecipes {
 
         @Override
         public ImmutableList<ImmutableList<ItemStack>> getInput(final ItemStack output) {
-            final CompoundTag compound = output.getTag();
+            final CompoundTag compound = StackData.get(output);
             if (compound == null) {
                 return ImmutableList.of();
             }
-            final ListTag pattern = compound.getList("pattern", Tag.TAG_COMPOUND);
+            final ListTag pattern = compound.getListOrEmpty("pattern");
             if (pattern.isEmpty()) {
                 return ImmutableList.of();
             }
             final ImmutableList.Builder<ImmutableList<ItemStack>> pennants = ImmutableList.builder();
             for (int i = 0; i < pattern.size(); i++) {
-                pennants.add(ImmutableList.of(ItemStack.of(pattern.getCompound(i))));
+                pennants.add(ImmutableList.of(StackData.readStack(pattern.get(i))));
             }
             return pennants.build();
         }
@@ -687,7 +681,7 @@ public final class FairyLightCraftingRecipes {
 
         @Override
         public void consume(final ListTag patternList, final ItemStack ingredient) {
-            patternList.add(ingredient.save(new CompoundTag()));
+            patternList.add(StackData.writeStack(ingredient));
         }
 
         @Override
@@ -705,8 +699,12 @@ public final class FairyLightCraftingRecipes {
         }
     }
 
+    private static <T extends Recipe<?>> RecipeSerializer<T> serializer(final Supplier<T> factory) {
+        return new RecipeSerializer<>(MapCodec.unit(factory), StreamCodec.of((buf, recipe) -> {}, buf -> factory.get()));
+    }
+
     private static <T extends RecipeSerializer<?>> T register(final String name, Supplier<T> supplier) {
-        ResourceLocation identifier = ResourceLocation.tryBuild(FairyLights.ID, name);
+        Identifier identifier = Identifier.tryBuild(FairyLights.ID, name);
         return Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, identifier, supplier.get());
     }
 

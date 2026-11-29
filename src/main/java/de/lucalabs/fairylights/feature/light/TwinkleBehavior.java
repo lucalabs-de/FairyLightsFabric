@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.feature.light;
 
+import de.lucalabs.fairylights.util.StackData;
 import de.lucalabs.fairylights.util.CubicBezier;
 import de.lucalabs.fairylights.util.MathHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -19,8 +20,8 @@ public class TwinkleBehavior implements BrightnessLightBehavior {
     }
 
     public static boolean exists(final ItemStack stack) {
-        final CompoundTag tag = stack.getTag();
-        return tag != null && tag.getBoolean("twinkle");
+        final CompoundTag tag = StackData.get(stack);
+        return tag != null && tag.getBooleanOr("twinkle", false);
     }
 
     @Override
@@ -39,6 +40,6 @@ public class TwinkleBehavior implements BrightnessLightBehavior {
 
     @Override
     public void tick(final Level world, final Vec3 origin, final Light<?> light) {
-        this.logic.tick(world.random, this.powered);
+        this.logic.tick(world.getRandom(), this.powered);
     }
 }

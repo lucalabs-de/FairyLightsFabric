@@ -4,76 +4,84 @@ import de.lucalabs.fairylights.FairyLights;
 import de.lucalabs.fairylights.collision.Intersection;
 import de.lucalabs.fairylights.connection.Connection;
 import de.lucalabs.fairylights.connection.PlayerAction;
+import de.lucalabs.fairylights.fastener.FastenerType;
+import de.lucalabs.fairylights.fastener.accessor.FastenerAccessor;
 import de.lucalabs.fairylights.feature.FeatureType;
-import de.lucalabs.fairylights.net.ConnectionMessage;
-import de.lucalabs.fairylights.util.Utils;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-public class InteractionConnectionMessage extends ConnectionMessage {
+import java.util.UUID;
 
-    public static final ResourceLocation ID = new ResourceLocation(FairyLights.ID, "interaction_connection");
+public record InteractionConnectionMessage(
+        CompoundTag fastener,
+        UUID connectionId,
+        PlayerAction action,
+        Vec3 hit,
+        int featureType,
+        int feature
+) implements CustomPacketPayload {
+
+    public static final CustomPacketPayload.Type<InteractionConnectionMessage> TYPE = new CustomPacketPayload.Type<>(
+            Identifier.fromNamespaceAndPath(FairyLights.ID, "interaction_connection"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, InteractionConnectionMessage> CODEC = StreamCodec.composite(
+            ByteBufCodecs.COMPOUND_TAG, InteractionConnectionMessage::fastener,
+            UUIDUtil.STREAM_CODEC, InteractionConnectionMessage::connectionId,
+            ByteBufCodecs.idMapper(i -> PlayerAction.values()[i], PlayerAction::ordinal), InteractionConnectionMessage::action,
+            Vec3.STREAM_CODEC, InteractionConnectionMessage::hit,
+            ByteBufCodecs.VAR_INT, InteractionConnectionMessage::featureType,
+            ByteBufCodecs.VAR_INT, InteractionConnectionMessage::feature,
+            InteractionConnectionMessage::new);
 
     private static final float RANGE = (Connection.MAX_LENGTH + 1) * (Connection.MAX_LENGTH + 1);
     private static final float REACH = 6 * 6;
 
-    public InteractionConnectionMessage(
+    public static InteractionConnectionMessage create(
             final Connection connection,
-            final PlayerAction type,
+            final PlayerAction action,
             final Intersection intersection) {
-        super(connection);
-
-        Vec3 hit = intersection.result();
-
-        writeByte(type.ordinal());
-        writeDouble(hit.x);
-        writeDouble(hit.y);
-        writeDouble(hit.z);
-        writeVarInt(intersection.featureType().getId());
-        writeVarInt(intersection.feature().getId());
+        return new InteractionConnectionMessage(
+                FastenerType.serialize(connection.getFastener().createAccessor()),
+                connection.getUUID(),
+                action,
+                intersection.result(),
+                intersection.featureType().getId(),
+                intersection.feature().getId());
     }
 
-    public static void apply(
-            MinecraftServer server,
-            ServerPlayer player,
-            ServerGamePacketListenerImpl handler,
-            FriendlyByteBuf buf,
-            PacketSender responseSender) {
-        ParsedData baseData = parse(buf);
+    @Override
+    public CustomPacketPayload.Type<InteractionConnectionMessage> type() {
+        return TYPE;
+    }
 
-        short type = buf.readUnsignedByte();
-        PlayerAction action = Utils.getEnumValue(PlayerAction.class, type);
-
-        double hitX = buf.readDouble();
-        double hitY = buf.readDouble();
-        double hitZ = buf.readDouble();
-        Vec3 hit = new Vec3(hitX, hitY, hitZ);
-
-        FeatureType featureType = FeatureType.fromId(buf.readVarInt());
-        int featureId = buf.readVarInt();
-
-        server.execute(() -> {
-            getConnection(baseData.accessor(), baseData.id(), c -> true, player.level()).ifPresent(connection -> {
-                if (connection.isModifiable(player) &&
-                        player.distanceToSqr(Vec3.atLowerCornerOf(connection.getFastener().getPos())) < RANGE &&
-                        player.distanceToSqr(hitX, hitY, hitZ) < REACH
-                ) {
-                    if (action == PlayerAction.ATTACK) {
-                        connection.disconnect(player, hit);
-                    } else {
-                        interact(player, connection, featureType, featureId, hit);
+    public static void apply(final InteractionConnectionMessage message, final ServerPlayNetworking.Context context) {
+        final var player = context.player();
+        final FastenerAccessor accessor = FastenerType.deserialize(message.fastener());
+        final FeatureType featureType = FeatureType.fromId(message.featureType());
+        context.server().execute(() -> accessor.get(player.level(), false)
+                .flatMap(f -> f.get(message.connectionId()))
+                .ifPresent(connection -> {
+                    final Vec3 hit = message.hit();
+                    if (connection.isModifiable(player)
+                            && player.distanceToSqr(Vec3.atLowerCornerOf(connection.getFastener().getPos())) < RANGE
+                            && player.distanceToSqr(hit) < REACH) {
+                        if (message.action() == PlayerAction.ATTACK) {
+                            connection.disconnect(player, hit);
+                        } else {
+                            interact(player, connection, featureType, message.feature(), hit);
+                        }
                     }
-                }
-            });
-        });
+                }));
     }
 
     private static void interact(
@@ -98,7 +106,6 @@ public class InteractionConnectionMessage extends ConnectionMessage {
             final ItemStack stack,
             final InteractionHand hand) {
         if (stack.getCount() <= 0 && !player.getAbilities().instabuild) {
-//            ForgeEventFactory.onPlayerDestroyItem(player, stack, hand); // TODO check if relevant
             player.setItemInHand(hand, ItemStack.EMPTY);
         } else if (stack.getCount() < oldStack.getCount() && player.getAbilities().instabuild) {
             stack.setCount(oldStack.getCount());

@@ -6,6 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,8 +27,9 @@ public final class OreDictUtils {
 
     public static DyeColor getDyeColor(final ItemStack stack) {
         if (!stack.isEmpty()) {
-            if (stack.getItem() instanceof DyeItem) {
-                return ((DyeItem) stack.getItem()).getDyeColor();
+            final DyeColor component = stack.get(DataComponents.DYE);
+            if (component != null) {
+                return component;
             }
             for (final Dye dye : Dye.values()) {
                 if (stack.is(dye.getName())) {

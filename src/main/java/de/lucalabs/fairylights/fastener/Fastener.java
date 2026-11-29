@@ -3,7 +3,7 @@ package de.lucalabs.fairylights.fastener;
 import de.lucalabs.fairylights.connection.Connection;
 import de.lucalabs.fairylights.connection.ConnectionType;
 import de.lucalabs.fairylights.fastener.accessor.FastenerAccessor;
-import dev.onyxstudios.cca.api.v3.component.Component;
+import org.ladysnake.cca.api.v3.component.Component;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

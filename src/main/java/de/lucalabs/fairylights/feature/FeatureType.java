@@ -6,12 +6,12 @@ import net.minecraft.core.DefaultedMappedRegistry;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class FeatureType {
     private static final DefaultedRegistry<FeatureType> REGISTRY = new DefaultedMappedRegistry<>(
             "default",
-            ResourceKey.createRegistryKey(new ResourceLocation(FairyLights.ID, "feature")),
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(FairyLights.ID, "feature")),
             Lifecycle.experimental(),
             false
     );
@@ -25,7 +25,7 @@ public final class FeatureType {
     }
 
     public static FeatureType register(final String name) {
-        return Registry.register(REGISTRY, new ResourceLocation(name), new FeatureType());
+        return Registry.register(REGISTRY, Identifier.parse(name), new FeatureType());
     }
 
     public static FeatureType fromId(final int id) {

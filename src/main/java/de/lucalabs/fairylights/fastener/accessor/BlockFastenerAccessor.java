@@ -10,7 +10,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -64,11 +63,13 @@ public final class BlockFastenerAccessor implements FastenerAccessor {
 
     @Override
     public CompoundTag serialize() {
-        return NbtUtils.writeBlockPos(this.pos);
+        final CompoundTag tag = new CompoundTag();
+        tag.store("pos", BlockPos.CODEC, this.pos);
+        return tag;
     }
 
     @Override
     public void deserialize(final CompoundTag nbt) {
-        this.pos = NbtUtils.readBlockPos(nbt);
+        this.pos = nbt.read("pos", BlockPos.CODEC).orElse(BlockPos.ZERO);
     }
 }

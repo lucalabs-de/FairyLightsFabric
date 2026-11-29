@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.items;
 
+import de.lucalabs.fairylights.util.StackData;
 import de.lucalabs.fairylights.blocks.LightBlock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -14,8 +15,8 @@ public class ColorLightItem extends LightItem {
 
     @Override
     public Component getName(final ItemStack stack) {
-        final CompoundTag tag = stack.getTag();
-        if (tag != null && tag.contains("colors", Tag.TAG_LIST)) {
+        final CompoundTag tag = StackData.get(stack);
+        if (tag != null && tag.contains("colors")) {
             return Component.translatable("format.fairylights.color_changing", super.getName(stack));
         }
         return DyeableItem.getDisplayName(stack, super.getName(stack));

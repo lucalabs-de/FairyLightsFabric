@@ -1,10 +1,11 @@
 package de.lucalabs.fairylights.items;
 
+import de.lucalabs.fairylights.util.StackData;
 import de.lucalabs.fairylights.blocks.LightBlock;
 import de.lucalabs.fairylights.components.FairyLightComponents;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -13,7 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public class LightItem extends BlockItem {
     private final LightBlock light;
@@ -29,17 +31,17 @@ public class LightItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(final ItemStack stack, @Nullable final Level world, final List<Component> tooltip, final TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
-        final CompoundTag tag = stack.getTag();
+    public void appendHoverText(final ItemStack stack, final Item.TooltipContext context, final TooltipDisplay display, final Consumer<Component> tooltip, final TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
+        final CompoundTag tag = StackData.get(stack);
         if (tag != null) {
-            if (tag.getBoolean("twinkle")) {
-                tooltip.add(Component.translatable("item.fairyLights.twinkle").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            if (tag.getBooleanOr("twinkle", false)) {
+                tooltip.accept(Component.translatable("item.fairyLights.twinkle").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             }
-            if (tag.contains("colors", Tag.TAG_LIST)) {
-                final ListTag colors = tag.getList("colors", Tag.TAG_INT);
+            if (tag.contains("colors")) {
+                final ListTag colors = tag.getListOrEmpty("colors");
                 for (int i = 0; i < colors.size(); i++) {
-                    tooltip.add(DyeableItem.getColorName(colors.getInt(i)).copy().withStyle(ChatFormatting.GRAY));
+                    tooltip.accept(DyeableItem.getColorName(colors.getIntOr(i, 0)).copy().withStyle(ChatFormatting.GRAY));
                 }
             }
         }

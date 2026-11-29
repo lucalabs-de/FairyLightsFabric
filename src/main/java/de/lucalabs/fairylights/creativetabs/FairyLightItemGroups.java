@@ -4,11 +4,10 @@ import de.lucalabs.fairylights.FairyLights;
 import de.lucalabs.fairylights.items.DyeableItem;
 import de.lucalabs.fairylights.items.FairyLightItems;
 import de.lucalabs.fairylights.items.crafting.FairyLightCraftingRecipes;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -22,8 +21,8 @@ import java.util.List;
 public final class FairyLightItemGroups {
 
     public static final CreativeModeTab FAIRY_LIGHTS = register(
-            ResourceLocation.tryBuild(FairyLights.ID, "item_group"),
-            FabricItemGroup.builder()
+            Identifier.tryBuild(FairyLights.ID, "item_group"),
+            CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .icon(() -> new ItemStack(FairyLightItems.HANGING_LIGHTS))
                     .title(Component.translatable("itemGroup.fairylights"))
                     .displayItems((context, entries) -> {
@@ -77,7 +76,7 @@ public final class FairyLightItemGroups {
         return stacks;
     }
 
-    private static CreativeModeTab register(final ResourceLocation name, final CreativeModeTab.Builder g) {
+    private static CreativeModeTab register(final Identifier name, final CreativeModeTab.Builder g) {
         return Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, name, g.build());
     }
 

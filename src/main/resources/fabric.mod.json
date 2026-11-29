@@ -43,8 +43,7 @@
 	],
 	"custom": {
 		"cardinal-components": [
-			"fairylights:fastener",
-			"fairylights:light_variant"
+			"fairylights:fastener"
 		]
 	},
 	"accessWidener": "fairylights.accesswidener",

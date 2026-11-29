@@ -41,7 +41,7 @@ public interface GenericIngredient<I extends GenericIngredient<I, M>, M extends 
 
     default ImmutableList<ItemStack> getMatchingSubtypes(final Ingredient stack) {
         Objects.requireNonNull(stack, "stack");
-        return ImmutableList.copyOf(stack.getItems());
+        return stack.items().map(ItemStack::new).collect(ImmutableList.toImmutableList());
     }
 
     default void addTooltip(final List<Component> tooltip) {}

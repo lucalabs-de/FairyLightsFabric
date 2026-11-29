@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.items;
 
+import de.lucalabs.fairylights.util.StackData;
 import de.lucalabs.fairylights.blocks.FairyLightBlocks;
 import de.lucalabs.fairylights.blocks.FastenerBlock;
 import de.lucalabs.fairylights.components.FairyLightComponents;
@@ -16,7 +17,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +81,7 @@ public abstract class ConnectionItem extends Item {
             }
             return InteractionResult.SUCCESS;
         } else if (isFence(currentBlockState)) {
-            final HangingEntity entity = FenceFastenerEntity.findHanging(world, clickPos);
+            final BlockAttachedEntity entity = FenceFastenerEntity.findHanging(world, clickPos);
             if (entity == null || entity instanceof FenceFastenerEntity) {
                 if (!world.isClientSide()) {
                     this.connectFence(stack, user, world, clickPos, (FenceFastenerEntity) entity);
@@ -95,7 +96,7 @@ public abstract class ConnectionItem extends Item {
         final Fastener<?> attacher = FairyLightComponents.FASTENER.get(user).get().orElseThrow(IllegalStateException::new);
         return attacher.getFirstConnection().filter(connection -> {
             final CompoundTag nbt = connection.serializeLogic();
-            return nbt.isEmpty() ? stack.hasTag() : !NbtUtils.compareNbt(nbt, stack.getTag(), true);
+            return nbt.isEmpty() ? StackData.has(stack) : !NbtUtils.compareNbt(nbt, StackData.get(stack), true);
         }).isPresent();
     }
 
@@ -110,7 +111,7 @@ public abstract class ConnectionItem extends Item {
         if (world.setBlock(pos, state, 3)) {
             state.getBlock().setPlacedBy(world, pos, state, user, stack);
 //            final BlockSoundGroup sound = state.getBlock().getSoundType(state, world, pos, user);
-            final SoundType sound = state.getBlock().getSoundType(state); // TODO verify that this does the same as the line above
+            final SoundType sound = state.getSoundType(); // TODO verify that this does the same as the line above
             world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                     sound.getPlaceSound(),
                     SoundSource.BLOCKS,
@@ -144,7 +145,7 @@ public abstract class ConnectionItem extends Item {
 
                 attacher.removeConnection(placing.get());
             } else {
-                final CompoundTag data = stack.getTag();
+                final CompoundTag data = StackData.get(stack);
                 fastener.connect(world, attacher, this.getConnectionType(), data == null ? new CompoundTag() : data, false);
             }
             if (playSound) {

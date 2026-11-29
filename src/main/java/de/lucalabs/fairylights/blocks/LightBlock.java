@@ -5,7 +5,7 @@ import de.lucalabs.fairylights.items.DyeableItem;
 import de.lucalabs.fairylights.items.LightVariant;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.*;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -40,10 +40,15 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Collections;
 import java.util.List;
 
 public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
+    public static final MapCodec<LightBlock> CODEC = MapCodec.unit(() -> {
+        throw new UnsupportedOperationException("LightBlock requires a light variant");
+    });
+
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     private static final VoxelShape MIN_ANCHOR_SHAPE
@@ -156,7 +161,7 @@ public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implement
 
     @SuppressWarnings("deprecation")
     @Override
-    public List<ItemStack> getDrops(final BlockState state, final LootParams.Builder builder) {
+    protected List<ItemStack> getDrops(final BlockState state, final LootParams.Builder builder) {
         final BlockEntity entity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (entity instanceof LightBlockEntity) {
             return Collections.singletonList(((LightBlockEntity) entity).getLight().getItem().copy());
@@ -164,21 +169,19 @@ public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implement
         return Collections.emptyList();
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public InteractionResult use(
+    protected InteractionResult useWithoutItem(
             final BlockState state,
             final Level world,
             final BlockPos pos,
             final Player player,
-            final InteractionHand hand,
             final BlockHitResult hit) {
         final BlockEntity entity = world.getBlockEntity(pos);
         if (entity instanceof LightBlockEntity) {
-            ((LightBlockEntity) entity).interact(world, pos, state, player, hand, hit);
+            ((LightBlockEntity) entity).interact(world, pos, state);
             return InteractionResult.SUCCESS;
         }
-        return super.use(state, world, pos, player, hand, hit);
+        return super.useWithoutItem(state, world, pos, player, hit);
     }
 
     @Environment(EnvType.CLIENT)
@@ -193,7 +196,7 @@ public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implement
 
     @SuppressWarnings("deprecation")
     @Override
-    public VoxelShape getShape(final BlockState state, final BlockGetter world, final BlockPos pos, final CollisionContext context) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter world, final BlockPos pos, final CollisionContext context) {
         return switch (state.getValue(FACE)) {
             case WALL -> switch (state.getValue(FACING)) {
                 case WEST -> this.westWallShape;
@@ -207,10 +210,11 @@ public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implement
     }
 
     @Override
-    public ItemStack getCloneItemStack(
-            final BlockGetter world,
+    protected ItemStack getCloneItemStack(
+            final LevelReader world,
             final BlockPos pos,
-            final BlockState state) {
+            final BlockState state,
+            final boolean includeData) {
         final BlockEntity entity = world.getBlockEntity(pos);
         if (entity instanceof LightBlockEntity) {
             return ((LightBlockEntity) entity).getLight().getItem().copy();
@@ -218,6 +222,11 @@ public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implement
         final ItemStack stack = new ItemStack(this);
         DyeableItem.setColor(stack, DyeColor.YELLOW);
         return stack;
+    }
+
+    @Override
+    protected MapCodec<LightBlock> codec() {
+        return CODEC;
     }
 
     @Override

@@ -12,11 +12,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -145,16 +146,16 @@ public abstract class AbstractFastener<F extends FastenerAccessor> implements Fa
 
     private void drop(final Level world, final BlockPos pos, final Connection connection) {
         if (!connection.shouldDrop()) return;
-        final float offsetX = world.random.nextFloat() * 0.8F + 0.1F;
-        final float offsetY = world.random.nextFloat() * 0.8F + 0.1F;
-        final float offsetZ = world.random.nextFloat() * 0.8F + 0.1F;
+        final float offsetX = world.getRandom().nextFloat() * 0.8F + 0.1F;
+        final float offsetY = world.getRandom().nextFloat() * 0.8F + 0.1F;
+        final float offsetZ = world.getRandom().nextFloat() * 0.8F + 0.1F;
         final ItemStack stack = connection.getItemStack();
         final ItemEntity entityItem = new ItemEntity(world, pos.getX() + offsetX, pos.getY() + offsetY, pos.getZ() + offsetZ, stack);
         final float scale = 0.05F;
         entityItem.setDeltaMovement(
-                world.random.nextGaussian() * scale,
-                world.random.nextGaussian() * scale + 0.2F,
-                world.random.nextGaussian() * scale
+                world.getRandom().nextGaussian() * scale,
+                world.getRandom().nextGaussian() * scale + 0.2F,
+                world.getRandom().nextGaussian() * scale
         );
         world.addFreshEntity(entityItem);
         connection.noDrop();
@@ -226,7 +227,7 @@ public abstract class AbstractFastener<F extends FastenerAccessor> implements Fa
 
     @Override
     public Connection connect(final Level world, final Fastener<?> destination, final ConnectionType<?> type, final CompoundTag compound, final boolean drop) {
-        final UUID uuid = Mth.createInsecureUUID();
+        final UUID uuid = UUID.randomUUID();
         final Connection connection = this.createOutgoingConnection(world, uuid, destination, type, compound, drop);
         destination.createIncomingConnection(world, uuid, this, type);
         return connection;
@@ -256,9 +257,9 @@ public abstract class AbstractFastener<F extends FastenerAccessor> implements Fa
             final CompoundTag connectionCompound = new CompoundTag();
 
             connectionCompound.put("connection", connection.serialize());
-            Optional<ResourceLocation> connectionTypeId = FairyLightRegistries.CONNECTION_TYPES
+            Optional<Identifier> connectionTypeId = FairyLightRegistries.CONNECTION_TYPES
                     .getResourceKey(connection.getType())
-                    .map(ResourceKey::location);
+                    .map(ResourceKey::identifier);
 
             if (connectionTypeId.isPresent()) {
                 connectionCompound.putString("type", connectionTypeId.get().toString());
@@ -266,14 +267,14 @@ public abstract class AbstractFastener<F extends FastenerAccessor> implements Fa
                 continue;
             }
 
-            connectionCompound.putUUID("uuid", uuid);
+            connectionCompound.store("uuid", UUIDUtil.CODEC, uuid);
             outgoing.add(connectionCompound);
         }
         compound.put("outgoing", outgoing);
         final ListTag incoming = new ListTag();
         for (final Map.Entry<UUID, Incoming> e : this.incoming.entrySet()) {
             final CompoundTag tag = new CompoundTag();
-            tag.putUUID("uuid", e.getKey());
+            tag.store("uuid", UUIDUtil.CODEC, e.getKey());
             tag.put("fastener", FastenerType.serialize(e.getValue().fastener));
             incoming.add(tag);
         }
@@ -282,27 +283,24 @@ public abstract class AbstractFastener<F extends FastenerAccessor> implements Fa
 
     @Override
     public void readFromNbt (final CompoundTag compound) {
-        final ListTag listConnections = compound.getList("outgoing", Tag.TAG_COMPOUND);
+        final ListTag listConnections = compound.getListOrEmpty("outgoing");
         final List<UUID> nbtUuids = new ArrayList<>();
         for (int i = 0; i < listConnections.size(); i++) {
-            final CompoundTag connectionCompound = listConnections.getCompound(i);
+            final CompoundTag connectionCompound = listConnections.getCompoundOrEmpty(i);
             final UUID uuid;
-            if (connectionCompound.hasUUID("uuid")) {
-                uuid = connectionCompound.getUUID("uuid");
-            } else {
-                uuid = Mth.createInsecureUUID();
-            }
+            uuid = connectionCompound.read("uuid", UUIDUtil.CODEC).orElseGet(UUID::randomUUID);
             nbtUuids.add(uuid);
             if (this.outgoing.containsKey(uuid)) {
                 final Connection connection = this.outgoing.get(uuid);
-                connection.deserialize(connectionCompound.getCompound("connection"));
+                connection.deserialize(connectionCompound.getCompoundOrEmpty("connection"));
             } else {
-                final ConnectionType<?> type = FairyLightRegistries.CONNECTION_TYPES
-                        .get(ResourceLocation.tryParse(connectionCompound.getString("type")));
+                final ConnectionType<?> type = Optional.ofNullable(Identifier.tryParse(connectionCompound.getStringOr("type", "")))
+                        .map(FairyLightRegistries.CONNECTION_TYPES::getValue)
+                        .orElse(null);
 
                 if (type != null) {
                     final Connection connection = type.create(this.world, this, uuid);
-                    connection.deserialize(connectionCompound.getCompound("connection"));
+                    connection.deserialize(connectionCompound.getCompoundOrEmpty("connection"));
                     this.outgoing.put(uuid, connection);
                 }
             }
@@ -316,11 +314,11 @@ public abstract class AbstractFastener<F extends FastenerAccessor> implements Fa
             }
         }
         this.incoming.clear();
-        final ListTag incoming = compound.getList("incoming", Tag.TAG_COMPOUND);
+        final ListTag incoming = compound.getListOrEmpty("incoming");
         for (int i = 0; i < incoming.size(); i++) {
-            final CompoundTag incomingNbt = incoming.getCompound(i);
-            final UUID uuid = incomingNbt.getUUID("uuid");
-            final FastenerAccessor fastener = FastenerType.deserialize(incomingNbt.getCompound("fastener"));
+            final CompoundTag incomingNbt = incoming.getCompoundOrEmpty(i);
+            final UUID uuid = incomingNbt.read("uuid", UUIDUtil.CODEC).orElseGet(UUID::randomUUID);
+            final FastenerAccessor fastener = FastenerType.deserialize(incomingNbt.getCompoundOrEmpty("fastener"));
             this.incoming.put(uuid, new Incoming(fastener, uuid));
         }
         this.setDirty();
