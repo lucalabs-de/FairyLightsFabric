@@ -258,7 +258,7 @@ public final class FairyLightCraftingRecipes {
     private static GenericRecipe createHangingLights() {
         return new GenericRecipeBuilder(() -> HANGING_LIGHTS, FairyLightItems.HANGING_LIGHTS)
                 .withShape("I-I")
-                .withIngredient('I', Items.IRON_INGOT)
+                .withIngredient('I', Items.IRON_NUGGET)
                 .withIngredient('-', Items.STRING)
                 .withAuxiliaryIngredient(new LightIngredient(true))
                 .withAuxiliaryIngredient(new InertBasicAuxiliaryIngredient(LazyTagIngredient.of(Tags.DYES_WHITE), false, 1) {
@@ -371,7 +371,7 @@ public final class FairyLightCraftingRecipes {
     private static GenericRecipe createPennantBunting() {
         return new GenericRecipeBuilder(() -> PENNANT_BUNTING, FairyLightItems.PENNANT_BUNTING)
                 .withShape("I-I")
-                .withIngredient('I', Items.IRON_INGOT)
+                .withIngredient('I', Items.IRON_NUGGET)
                 .withIngredient('-', Items.STRING)
                 .withAuxiliaryIngredient(new PennantIngredient())
                 .build();
@@ -381,7 +381,7 @@ public final class FairyLightCraftingRecipes {
         return new GenericRecipeBuilder(() -> TINSEL_GARLAND, FairyLightItems.TINSEL)
                 .withShape(" P ", "I-I", " D ")
                 .withIngredient('P', Items.PAPER)
-                .withIngredient('I', Items.IRON_INGOT)
+                .withIngredient('I', Items.IRON_NUGGET)
                 .withIngredient('-', Items.STRING)
                 .withIngredient('D', dyeSubtypeIngredient())
                 .build();
@@ -593,7 +593,7 @@ public final class FairyLightCraftingRecipes {
 
     private static GenericRecipe createLight(final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final Supplier<? extends Item> variant, final UnaryOperator<GenericRecipeBuilder> recipe) {
         return recipe.apply(new GenericRecipeBuilder(serializer))
-                .withIngredient('I', Items.IRON_INGOT)
+                .withIngredient('I', Items.IRON_NUGGET)
                 .withIngredient('D', dyeSubtypeIngredient())
                 .withOutput(variant.get(), 4)
                 .build();

@@ -41,10 +41,10 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
                     .pattern(" I ")
                     .pattern("ITI")
                     .pattern(" G ")
-                    .define('I', Items.IRON_INGOT)
+                    .define('I', Items.IRON_NUGGET)
                     .define('G', Items.GLASS_PANE)
                     .define('T', Items.TORCH)
-                    .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                    .unlockedBy("has_iron", has(Items.IRON_NUGGET))
                     .unlockedBy("has_torch", has(Items.TORCH))
                     .save(this.output);
 
@@ -52,11 +52,11 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
                     .pattern(" I ")
                     .pattern("STS")
                     .pattern("IGI")
-                    .define('I', Items.IRON_INGOT)
+                    .define('I', Items.IRON_NUGGET)
                     .define('G', Items.GLASS_PANE)
                     .define('T', Items.TORCH)
                     .define('S', Items.STICK)
-                    .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                    .unlockedBy("has_iron", has(Items.IRON_NUGGET))
                     .unlockedBy("has_torch", has(Items.TORCH))
                     .save(this.output);
 
@@ -64,18 +64,18 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
                     .pattern(" I ")
                     .pattern("GTG")
                     .pattern("IGI")
-                    .define('I', Items.IRON_INGOT)
+                    .define('I', Items.IRON_NUGGET)
                     .define('G', Items.GOLD_NUGGET)
                     .define('T', Items.TORCH)
-                    .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                    .unlockedBy("has_iron", has(Items.IRON_NUGGET))
                     .unlockedBy("has_torch", has(Items.TORCH))
                     .save(this.output);
 
             this.shaped(RecipeCategory.DECORATIONS, FairyLightItems.GARLAND, 2)
                     .pattern("I-I")
-                    .define('I', Items.IRON_INGOT)
+                    .define('I', Items.IRON_NUGGET)
                     .define('-', Items.VINE)
-                    .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                    .unlockedBy("has_iron", has(Items.IRON_NUGGET))
                     .unlockedBy("has_vine", has(Items.VINE))
                     .save(this.output);
 
@@ -91,7 +91,7 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
                     .build(this.output, Identifier.fromNamespaceAndPath(FairyLights.ID, "pennant_bunting"));
 
             GenericRecipeBuilder.customRecipe(FairyLightCraftingRecipes.TINSEL_GARLAND)
-                    .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                    .unlockedBy("has_iron", has(Items.IRON_NUGGET))
                     .unlockedBy("has_string", has(Items.STRING))
                     .build(this.output, Identifier.fromNamespaceAndPath(FairyLights.ID, "tinsel_garland"));
 
@@ -152,7 +152,7 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
 
         private GenericRecipeBuilder lightRecipe(final RecipeSerializer<?> serializer) {
             return GenericRecipeBuilder.customRecipe(serializer)
-                    .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                    .unlockedBy("has_iron", has(Items.IRON_NUGGET))
                     .unlockedBy("has_dye", has(Tags.DYES));
         }
 

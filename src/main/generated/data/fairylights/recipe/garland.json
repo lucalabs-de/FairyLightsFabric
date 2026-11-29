@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "-": "minecraft:vine",
-    "I": "minecraft:iron_ingot"
+    "I": "minecraft:iron_nugget"
   },
   "pattern": [
     "I-I"
