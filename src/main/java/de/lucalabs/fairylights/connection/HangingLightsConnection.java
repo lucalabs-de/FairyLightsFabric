@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.Vec3;
 
 public final class HangingLightsConnection extends HangingFeatureConnection<Light<?>> {
-    private static final int MAX_LIGHT = 15;
+    private static final int MAX_LIGHT = 7;
     private static final int LIGHT_UPDATE_WAIT = 400;
     private static final int LIGHT_UPDATE_RATE = 10;
 
@@ -247,7 +247,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
 
     private void setLight(final BlockPos pos) {
         if (this.world.isLoaded(pos) && this.world.isEmptyBlock(pos) && this.world.getBrightness(LightLayer.BLOCK, pos) < MAX_LIGHT) {
-            this.world.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), Block.UPDATE_CLIENTS);
+            this.world.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, MAX_LIGHT), Block.UPDATE_CLIENTS);
         }
     }
 
