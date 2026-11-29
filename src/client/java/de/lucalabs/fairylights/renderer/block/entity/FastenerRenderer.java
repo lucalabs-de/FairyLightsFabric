@@ -134,6 +134,7 @@ public class FastenerRenderer {
 
     public static void renderBakedModel(final ExtraModels.Baked model, final PoseStack matrix, final VertexConsumer buf, final float r, final float g, final float b, final int packedLight, final int packedOverlay) {
         model.transforms().fixed().apply(false, matrix.last());
+        matrix.translate(0.5F, 0.5F, 0.5F);
         final QuadInstance instance = new QuadInstance();
         instance.setColor(ARGB.colorFromFloat(1.0F, r, g, b));
         instance.setLightCoords(packedLight);

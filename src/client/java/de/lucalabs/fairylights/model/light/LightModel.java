@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.model.light;
 
+import de.lucalabs.fairylights.items.LightVariant;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.lucalabs.fairylights.feature.light.Light;
@@ -26,6 +27,7 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
     protected final ModelPart unlit;
 
     protected float brightness = 1.0F;
+    private int lightLevel = LightVariant.MAX_LIGHT_LEVEL;
     protected float red = 1.0F;
     protected float green = 1.0F;
     protected float blue = 1.0F;
@@ -105,6 +107,7 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
 
     public void animate(final Light<?> light, final T behavior, final float delta) {
         this.powered = light.isPowered();
+        this.lightLevel = light.getVariant().getLightLevel();
     }
 
     public void renderToBuffer(
@@ -129,7 +132,7 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
     }
 
     protected int getLight(final int packedLight) {
-        return (int) Math.max((this.brightness * 15.0F * 16.0F), this.powered ? 0 : packedLight & 255) | packedLight & (255 << 16);
+        return (int) Math.max((this.brightness * this.lightLevel * 16.0F), this.powered ? 0 : packedLight & 255) | packedLight & (255 << 16);
     }
 
     // http://bediyap.com/programming/convert-quaternion-to-euler-rotations/
@@ -196,6 +199,8 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
     }
 
     static class BulbBuilder {
+        private static final float GLOW_SCALE = 0.5F;
+
         EasyMeshBuilder base;
         EasyMeshBuilder glow;
 
@@ -220,7 +225,7 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
 
         void addBox(final float x, final float y, final float z, final float width, final float height, final float depth, final float expand, final float glow) {
             this.base.addBox(x, y, z, width, height, depth, expand);
-            this.glow.addBox(x, y, z, width, height, depth, expand + glow);
+            this.glow.addBox(x, y, z, width, height, depth, expand + glow * GLOW_SCALE);
         }
 
         BulbBuilder createChild(final String name, final int u, final int v) {

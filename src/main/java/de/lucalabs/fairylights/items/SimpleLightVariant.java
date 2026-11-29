@@ -149,6 +149,28 @@ public class SimpleLightVariant<T extends LightBehavior> extends LightVariant<T>
             stack -> new IncandescentBehavior(),
             true);
 
+    static {
+        FAIRY_LIGHT.setLightLevel(10);
+        PAPER_LANTERN.setLightLevel(12);
+        ORB_LANTERN.setLightLevel(12);
+        FLOWER_LIGHT.setLightLevel(10);
+        CANDLE_LANTERN_LIGHT.setLightLevel(12);
+        JACK_O_LANTERN.setLightLevel(15);
+        SKULL_LIGHT.setLightLevel(8);
+        GHOST_LIGHT.setLightLevel(10);
+        SPIDER_LIGHT.setLightLevel(7);
+        WITCH_LIGHT.setLightLevel(11);
+        SNOWFLAKE_LIGHT.setLightLevel(11);
+        HEART_LIGHT.setLightLevel(11);
+        MOON_LIGHT.setLightLevel(13);
+        STAR_LIGHT.setLightLevel(13);
+        ICICLE_LIGHTS.setLightLevel(10);
+        METEOR_LIGHT.setLightLevel(12);
+        CANDLE_LANTERN.setLightLevel(13);
+        OIL_LANTERN.setLightLevel(14);
+        INCANDESCENT_LIGHT.setLightLevel(15);
+    }
+
     private final boolean parallelsCord;
 
     private final float spacing;

@@ -45,7 +45,7 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
         if (currLights != null) {
             // TODO I decided not to implement pennant text for now
 //            final Font font = MinecraftClient.getInstance().font;
-            final VertexConsumer buf = RenderConstants.solid(source);
+            final VertexConsumer buf = RenderConstants.atlasSolid(source);
             final int count = currLights.length;
             if (count == 0) {
                 return;

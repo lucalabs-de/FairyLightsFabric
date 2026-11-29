@@ -52,7 +52,7 @@ public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEnt
         final ExtraModels.Baked model = ExtraModels.get(ExtraModels.FENCE_FASTENER);
         RenderConstants.submit(collector, matrix, (local, source) -> {
             local.pushPose();
-            FastenerRenderer.renderBakedModel(model, local, RenderConstants.solid(source), 1.0F, 1.0F, 1.0F, state.lightCoords, OverlayTexture.NO_OVERLAY);
+            FastenerRenderer.renderBakedModel(model, local, RenderConstants.atlasSolid(source), 1.0F, 1.0F, 1.0F, state.lightCoords, OverlayTexture.NO_OVERLAY);
             local.popPose();
             if (state.fastener != null) {
                 this.renderer.render(state.fastener, state.delta, local, source, state.lightCoords, OverlayTexture.NO_OVERLAY);

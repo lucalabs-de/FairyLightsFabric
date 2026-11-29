@@ -6,6 +6,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 public abstract class LightVariant<T extends LightBehavior> {
+    public static final int MAX_LIGHT_LEVEL = 15;
+
+    private int lightLevel = MAX_LIGHT_LEVEL;
+
+    public int getLightLevel() {
+        return this.lightLevel;
+    }
+
+    void setLightLevel(final int lightLevel) {
+        this.lightLevel = lightLevel;
+    }
 
     public abstract boolean parallelsCord();
 

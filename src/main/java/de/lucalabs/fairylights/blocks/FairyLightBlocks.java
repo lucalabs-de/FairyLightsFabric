@@ -54,7 +54,7 @@ public final class FairyLightBlocks {
                         .forceSolidOn()
                         .strength(3.5F)
                         .sound(SoundType.LANTERN)
-                        .lightLevel(state -> state.getValue(LightBlock.LIT) ? 15 : 0).noCollision(), variant);
+                        .lightLevel(state -> state.getValue(LightBlock.LIT) ? variant.getLightLevel() : 0).noCollision(), variant);
     }
 
     private static Function<BlockBehaviour.Properties, LightBlock> createLight(final LightVariant<?> variant) {
