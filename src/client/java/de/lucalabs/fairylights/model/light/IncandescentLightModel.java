@@ -43,7 +43,7 @@ public class IncandescentLightModel extends LightModel<BrightnessLightBehavior> 
         final float bi = this.brightness;
         final int emissiveLight = this.getLight(light);
         final float br = 1.0F, bg = 0.73F, bb = 0.3F;
-        this.bulb.render(matrix, builder, emissiveLight, overlay, ARGB.colorFromFloat(bi * 0.4F + 0.25F, r * (br * bi + (1.0F - bi)), g * (bg * bi + (1.0F - bi)), b * (bb * bi + (1.0F - bi))));
+        this.bulb.render(matrix, builder, emissiveLight, overlay, ARGB.colorFromFloat((bi * 0.4F + 0.25F) * a, r * (br * bi + (1.0F - bi)), g * (bg * bi + (1.0F - bi)), b * (bb * bi + (1.0F - bi))));
         super.renderTranslucent(matrix, builder, light, overlay, r, g, b, a);
     }
 

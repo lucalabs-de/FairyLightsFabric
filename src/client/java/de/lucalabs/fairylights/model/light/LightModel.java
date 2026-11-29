@@ -128,7 +128,7 @@ public abstract class LightModel<T extends LightBehavior> extends Model<Void> {
 
     public void renderTranslucent(final PoseStack matrix, final VertexConsumer builder, final int light, final int overlay, final float r, final float g, final float b, final float a) {
         final float v = this.brightness;
-        this.litTintGlow.render(matrix, builder, this.getLight(light), overlay, ARGB.colorFromFloat(v * 0.15F + 0.2F, r * this.red * v + (1.0F - v), g * this.green * v + (1.0F - v), b * this.blue * v + (1.0F - v)));
+        this.litTintGlow.render(matrix, builder, this.getLight(light), overlay, ARGB.colorFromFloat((v * 0.15F + 0.2F) * a, r * this.red * v + (1.0F - v), g * this.green * v + (1.0F - v), b * this.blue * v + (1.0F - v)));
     }
 
     protected int getLight(final int packedLight) {

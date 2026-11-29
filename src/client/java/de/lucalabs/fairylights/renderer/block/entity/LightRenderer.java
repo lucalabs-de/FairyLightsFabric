@@ -98,7 +98,6 @@ public class LightRenderer {
     public Data start(final MultiBufferSource source) {
         return new Data(
                 RenderConstants.solid(source),
-                upwardNormal(RenderConstants.glowDepth(source)),
                 upwardNormal(RenderConstants.translucent(source)));
     }
 
@@ -132,7 +131,7 @@ public class LightRenderer {
     public <T extends LightBehavior> void render(final PoseStack matrix, final Data data, final Light<T> light, final LightModel<T> model, final float delta, final int packedLight, final int packedOverlay) {
         model.animate(light, light.getBehavior(), delta);
         model.renderToBuffer(matrix, data.solid, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
-        model.renderTranslucent(matrix, data.glowDepth, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        model.renderTranslucent(matrix, data.translucent, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 0.0F);
         model.renderTranslucent(matrix, data.translucent, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
@@ -176,7 +175,7 @@ public class LightRenderer {
         }
     }
 
-    public record Data(VertexConsumer solid, VertexConsumer glowDepth, VertexConsumer translucent) {
+    public record Data(VertexConsumer solid, VertexConsumer translucent) {
     }
 
 }

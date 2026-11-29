@@ -54,7 +54,7 @@ public abstract class ConnectionItem extends Item {
     @Override
     public void appendHoverText(final ItemStack stack, final Item.TooltipContext context, final TooltipDisplay display, final Consumer<Component> tooltip, final TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
-        tooltip.accept(Component.translatable("item.fairylights.connection_hint").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("item.fairylights.connection_hint").withStyle(ChatFormatting.GRAY));
     }
 
     @Override
