@@ -17,6 +17,7 @@
     "item.fairylights.black_string": "Cable negro",
     "item.fairylights.white_string": "Cable blanco",
     "item.fairylights.twinkle": "Parpadeante",
+    "item.fairylights.connection_hint": "Clic derecho en un bloque y luego en otro para colgarlo",
     "block.fairylights.fairy_light": "Luz de hada",
     "block.fairylights.paper_lantern": "Farol de papel",
     "block.fairylights.orb_lantern": "Farol esférico",

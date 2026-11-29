@@ -1,28 +1,23 @@
 {
     "itemGroup.fairylights": "Fairy Lights",
-
     "fairylights.config": "Fairy Lights Settings",
-
     "block.fairylights.fastener": "Cord Fastener",
     "entity.fairylights.fastener": "Cord Fastener",
-
     "tag.item.fairylights.dyeable": "Dyeable Decorations",
     "tag.item.fairylights.dyeable_lights": "Dyeable Lights",
     "tag.item.fairylights.lights": "Fairy Lights",
     "tag.item.fairylights.twinkling_lights": "Twinkling Lights",
     "tag.item.fairylights.pennants": "Pennants",
-
     "item.fairylights.hanging_lights": "Hanging Lights",
     "item.fairylights.garland": "Vine Garland",
     "item.fairylights.tinsel": "Tinsel Garland",
     "item.fairylights.pennant_bunting": "Pennant Bunting",
     "item.fairylights.triangle_pennant": "Triangle Pennant",
     "item.fairylights.square_pennant": "Square Pennant",
-
     "item.fairylights.black_string": "Black Cord",
     "item.fairylights.white_string": "White Cord",
     "item.fairylights.twinkle": "Twinkling",
-
+    "item.fairylights.connection_hint": "Right-click a block, then another block, to hang it",
     "block.fairylights.fairy_light": "Fairy Light",
     "block.fairylights.paper_lantern": "Paper Lantern",
     "block.fairylights.orb_lantern": "Orb Lantern",
@@ -42,22 +37,18 @@
     "block.fairylights.oil_lantern": "Oil Lantern",
     "block.fairylights.candle_lantern": "Candle Lantern",
     "block.fairylights.incandescent_light": "Incandescent Bulb",
-
     "fairylights.editLetteredConnection": "Edit Bunting Text",
     "fairylights.editLetteredConnection.allowed_characters": "Allowed characters: %1$s",
-
     "recipe.ingredient.tooltip": "§7%s",
     "recipe.fairylights.ingredient.auxiliary.optional": "Optional",
     "recipe.fairylights.twinkling_lights.glowstone": "Add glowstone dust to make the lights twinkle",
     "recipe.fairylights.hangingLights.light": "Add more lights to build a pattern",
     "recipe.fairylights.pennantBunting.pennant": "Add more pennants to build a pattern",
     "recipe.fairylights.hangingLights.string": "Add white dye for a white cord",
-
     "format.fairylights.colored": "%1$s %2$s",
     "format.fairylights.dyed_colored": "Tinted %1$s",
     "format.fairylights.color_changing": "Color-Changing %1$s",
     "format.fairylights.text": "Text: %1$s",
-
     "color.fairylights.black": "Black",
     "color.fairylights.red": "Red",
     "color.fairylights.green": "Green",
@@ -74,7 +65,6 @@
     "color.fairylights.magenta": "Magenta",
     "color.fairylights.orange": "Orange",
     "color.fairylights.white": "White",
-
     "subtitles.block.fairylights.jingleBell": "Bell jingles",
     "subtitles.block.fairylights.cord.connect": "Cord attaches",
     "subtitles.block.fairylights.cord.disconnect": "Cord detaches",
@@ -83,7 +73,6 @@
     "subtitles.block.fairylights.feature.lightTurnOn": "Lights switch on",
     "subtitles.block.fairylights.feature.lightTurnOff": "Lights switch off",
     "subtitles.block.fairylights.feature.colorChange": "Lights change color",
-
     "commands.jingler.open.success": "Opened %1$s",
     "commands.jingler.open.failure.no_hanging_lights": "Look at hanging lights first",
     "commands.jingler.open.failure.device_unavailable": "%1$s is unavailable. Another program may be using it",
@@ -93,7 +82,6 @@
     "commands.jingler.close.failure": "No devices to close",
     "commands.jingler.device.vendor": "Vendor: %1$s",
     "commands.jingler.device.description": "Description: %1$s",
-
     "tutorial.fairylights.craft_hanging_lights.title": "Light it up",
     "tutorial.fairylights.craft_hanging_lights.description": "Craft hanging lights. The recipe book can help"
 }

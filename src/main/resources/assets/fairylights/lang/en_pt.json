@@ -17,6 +17,7 @@
     "item.fairylights.black_string": "Black Rope",
     "item.fairylights.white_string": "White Rope",
     "item.fairylights.twinkle": "Twinklin'",
+    "item.fairylights.connection_hint": "Right-click a block, then another block, to hang it, arr",
     "block.fairylights.fairy_light": "Fairy Lantern",
     "block.fairylights.paper_lantern": "Paper Lantern",
     "block.fairylights.orb_lantern": "Orb Lantern",

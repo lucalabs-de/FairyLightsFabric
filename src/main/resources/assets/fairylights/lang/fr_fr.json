@@ -17,6 +17,7 @@
     "item.fairylights.black_string": "Cordon noir",
     "item.fairylights.white_string": "Cordon blanc",
     "item.fairylights.twinkle": "Scintillant",
+    "item.fairylights.connection_hint": "Clic droit sur un bloc, puis sur un autre, pour l'accrocher",
     "block.fairylights.fairy_light": "Lumière féerique",
     "block.fairylights.paper_lantern": "Lanterne en papier",
     "block.fairylights.orb_lantern": "Lanterne sphérique",

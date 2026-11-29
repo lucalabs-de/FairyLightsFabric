@@ -17,6 +17,7 @@
     "item.fairylights.black_string": "黑色绳索",
     "item.fairylights.white_string": "白色绳索",
     "item.fairylights.twinkle": "闪烁",
+    "item.fairylights.connection_hint": "右键点击一个方块，再右键点击另一个方块即可悬挂",
     "block.fairylights.fairy_light": "仙子灯",
     "block.fairylights.paper_lantern": "纸灯笼",
     "block.fairylights.orb_lantern": "球形灯笼",

@@ -17,6 +17,7 @@
     "item.fairylights.black_string": "Schwarzes Kabel",
     "item.fairylights.white_string": "Weißes Kabel",
     "item.fairylights.twinkle": "Funkelnd",
+    "item.fairylights.connection_hint": "Rechtsklick auf einen Block, dann auf einen zweiten, zum Aufhängen",
     "block.fairylights.fairy_light": "Feenlicht",
     "block.fairylights.paper_lantern": "Papierlaterne",
     "block.fairylights.orb_lantern": "Kugellaterne",

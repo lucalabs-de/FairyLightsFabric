@@ -17,6 +17,7 @@
     "item.fairylights.black_string": "黒いコード",
     "item.fairylights.white_string": "白いコード",
     "item.fairylights.twinkle": "またたき",
+    "item.fairylights.connection_hint": "ブロックを右クリックし、次に別のブロックを右クリックして吊るします",
     "block.fairylights.fairy_light": "フェアリーライト",
     "block.fairylights.paper_lantern": "紙ちょうちん",
     "block.fairylights.orb_lantern": "球形ランタン",

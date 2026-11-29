@@ -40,6 +40,7 @@ public final class HangingLightsConnectionItem extends ConnectionItem {
 
     @Override
     public void appendHoverText(final ItemStack stack, final Item.TooltipContext context, final TooltipDisplay display, final Consumer<Component> tooltip, final TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         final CompoundTag compound = StackData.get(stack);
         if (compound != null) {
             final Identifier name = Identifier.tryParse(compound.getStringOr("string", ""));
