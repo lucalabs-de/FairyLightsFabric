@@ -18,6 +18,7 @@ import de.lucalabs.fairylights.util.Utils;
 import de.lucalabs.fairylights.util.styled.StyledString;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Registry;
@@ -42,107 +43,107 @@ public final class FairyLightCraftingRecipes {
 
     public static final RecipeSerializer<GenericRecipe> HANGING_LIGHTS = register(
             "crafting_special_hanging_lights",
-            () -> serializer(FairyLightCraftingRecipes::createHangingLights));
+            () -> lazySerializer(FairyLightCraftingRecipes::createHangingLights));
 
     public static final RecipeSerializer<GenericRecipe> HANGING_LIGHTS_AUGMENTATION = register(
             "crafting_special_hanging_lights_augmentation",
-            () -> serializer(FairyLightCraftingRecipes::createHangingLightsAugmentation));
+            () -> lazySerializer(FairyLightCraftingRecipes::createHangingLightsAugmentation));
 
     public static final RecipeSerializer<GenericRecipe> PENNANT_BUNTING = register(
             "crafting_special_pennant_bunting",
-            () -> serializer(FairyLightCraftingRecipes::createPennantBunting));
+            () -> lazySerializer(FairyLightCraftingRecipes::createPennantBunting));
 
     public static final RecipeSerializer<GenericRecipe> PENNANT_BUNTING_AUGMENTATION = register(
             "crafting_special_pennant_bunting_augmentation",
-            () -> serializer(FairyLightCraftingRecipes::createPennantBuntingAugmentation));
+            () -> lazySerializer(FairyLightCraftingRecipes::createPennantBuntingAugmentation));
 
     public static final RecipeSerializer<GenericRecipe> TINSEL_GARLAND = register(
             "crafting_special_tinsel_garland",
-            () -> serializer(FairyLightCraftingRecipes::createTinselGarland));
+            () -> lazySerializer(FairyLightCraftingRecipes::createTinselGarland));
 
     public static final RecipeSerializer<GenericRecipe> TRIANGLE_PENNANT = register(
             "crafting_special_triangle_pennant",
-            () -> serializer(FairyLightCraftingRecipes::createTrianglePennant));
+            () -> lazySerializer(FairyLightCraftingRecipes::createTrianglePennant));
 
     public static final RecipeSerializer<GenericRecipe> SQUARE_PENNANT = register(
             "crafting_special_square_pennant",
-            () -> serializer(FairyLightCraftingRecipes::createSquarePennant));
+            () -> lazySerializer(FairyLightCraftingRecipes::createSquarePennant));
 
     public static final RecipeSerializer<GenericRecipe> FAIRY_LIGHT = register(
             "crafting_special_fairy_light",
-            () -> serializer(FairyLightCraftingRecipes::createFairyLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createFairyLight));
 
     public static final RecipeSerializer<GenericRecipe> PAPER_LANTERN = register(
             "crafting_special_paper_lantern",
-            () -> serializer(FairyLightCraftingRecipes::createPaperLantern));
+            () -> lazySerializer(FairyLightCraftingRecipes::createPaperLantern));
 
     public static final RecipeSerializer<GenericRecipe> ORB_LANTERN = register(
             "crafting_special_orb_lantern",
-            () -> serializer(FairyLightCraftingRecipes::createOrbLantern));
+            () -> lazySerializer(FairyLightCraftingRecipes::createOrbLantern));
 
     public static final RecipeSerializer<GenericRecipe> FLOWER_LIGHT = register(
             "crafting_special_flower_light",
-            () -> serializer(FairyLightCraftingRecipes::createFlowerLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createFlowerLight));
 
     public static final RecipeSerializer<GenericRecipe> CANDLE_LANTERN_LIGHT = register(
             "crafting_special_candle_lantern_light",
-            () -> serializer(FairyLightCraftingRecipes::createCandleLanternLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createCandleLanternLight));
 
     public static final RecipeSerializer<GenericRecipe> JACK_O_LANTERN = register(
             "crafting_special_jack_o_lantern",
-            () -> serializer(FairyLightCraftingRecipes::createJackOLantern));
+            () -> lazySerializer(FairyLightCraftingRecipes::createJackOLantern));
 
     public static final RecipeSerializer<GenericRecipe> SKULL_LIGHT = register(
             "crafting_special_skull_light",
-            () -> serializer(FairyLightCraftingRecipes::createSkullLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createSkullLight));
 
     public static final RecipeSerializer<GenericRecipe> GHOST_LIGHT = register(
             "crafting_special_ghost_light",
-            () -> serializer(FairyLightCraftingRecipes::createGhostLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createGhostLight));
 
     public static final RecipeSerializer<GenericRecipe> SPIDER_LIGHT = register(
             "crafting_special_spider_light",
-            () -> serializer(FairyLightCraftingRecipes::createSpiderLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createSpiderLight));
 
     public static final RecipeSerializer<GenericRecipe> WITCH_LIGHT = register(
             "crafting_special_witch_light",
-            () -> serializer(FairyLightCraftingRecipes::createWitchLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createWitchLight));
 
     public static final RecipeSerializer<GenericRecipe> SNOWFLAKE_LIGHT = register(
             "crafting_special_snowflake_light",
-            () -> serializer(FairyLightCraftingRecipes::createSnowflakeLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createSnowflakeLight));
 
     public static final RecipeSerializer<GenericRecipe> HEART_LIGHT = register(
             "crafting_special_heart_light",
-            () -> serializer(FairyLightCraftingRecipes::createHeartLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createHeartLight));
 
     public static final RecipeSerializer<GenericRecipe> MOON_LIGHT = register(
             "crafting_special_moon_light",
-            () -> serializer(FairyLightCraftingRecipes::createMoonLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createMoonLight));
 
     public static final RecipeSerializer<GenericRecipe> STAR_LIGHT = register(
             "crafting_special_star_light",
-            () -> serializer(FairyLightCraftingRecipes::createStarLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createStarLight));
 
     public static final RecipeSerializer<GenericRecipe> ICICLE_LIGHTS = register(
             "crafting_special_icicle_lights",
-            () -> serializer(FairyLightCraftingRecipes::createIcicleLights));
+            () -> lazySerializer(FairyLightCraftingRecipes::createIcicleLights));
 
     public static final RecipeSerializer<GenericRecipe> METEOR_LIGHT = register(
             "crafting_special_meteor_light",
-            () -> serializer(FairyLightCraftingRecipes::createMeteorLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createMeteorLight));
 
     public static final RecipeSerializer<GenericRecipe> LIGHT_TWINKLE = register(
             "crafting_special_light_twinkle",
-            () -> serializer(FairyLightCraftingRecipes::createLightTwinkle));
+            () -> lazySerializer(FairyLightCraftingRecipes::createLightTwinkle));
 
     public static final RecipeSerializer<GenericRecipe> COLOR_CHANGING_LIGHT = register(
             "crafting_special_color_changing_light",
-            () -> serializer(FairyLightCraftingRecipes::createColorChangingLight));
+            () -> lazySerializer(FairyLightCraftingRecipes::createColorChangingLight));
 
     public static final RecipeSerializer<GenericRecipe> EDIT_COLOR = register(
             "crafting_special_edit_color",
-            () -> serializer(FairyLightCraftingRecipes::createDyeColor));
+            () -> lazySerializer(FairyLightCraftingRecipes::createDyeColor));
 
     public static final RecipeSerializer<CopyColorRecipe> COPY_COLOR = register(
             "crafting_special_copy_color",
@@ -699,6 +700,12 @@ public final class FairyLightCraftingRecipes {
         public void addTooltip(final List<Component> tooltip) {
             tooltip.add(Utils.formatRecipeTooltip("recipe.fairylights.pennantBunting.pennant"));
         }
+    }
+
+    private static RecipeSerializer<GenericRecipe> lazySerializer(final Supplier<GenericRecipe> create) {
+        final AtomicReference<RecipeSerializer<GenericRecipe>> self = new AtomicReference<>();
+        self.set(serializer(() -> new GenericRecipe(self::get, create)));
+        return self.get();
     }
 
     private static <T extends Recipe<?>> RecipeSerializer<T> serializer(final Supplier<T> factory) {

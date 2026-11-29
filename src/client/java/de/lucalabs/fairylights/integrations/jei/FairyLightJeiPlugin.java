@@ -45,7 +45,7 @@ public class FairyLightJeiPlugin implements IModPlugin {
                 return;
             }
             final Recipe<?> recipe = entry.getValue().codec().codec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
-            if (recipe instanceof final GenericRecipe generic && generic.isSpecial()) {
+            if (recipe instanceof final GenericRecipe generic) {
                 recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), generic));
             }
         });

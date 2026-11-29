@@ -9,22 +9,22 @@ import net.minecraft.world.level.block.Block;
 
 public final class Tags {
     public static final TagKey<Item> DYES = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes"));
-    public static final TagKey<Item> DYES_WHITE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "white_dyes"));
-    public static final TagKey<Item> DYES_ORANGE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "orange_dyes"));
-    public static final TagKey<Item> DYES_MAGENTA = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "magenta_dyes"));
-    public static final TagKey<Item> DYES_LIGHT_BLUE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "light_blue_dyes"));
-    public static final TagKey<Item> DYES_YELLOW = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "yellow_dyes"));
-    public static final TagKey<Item> DYES_LIME = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "lime_dyes"));
-    public static final TagKey<Item> DYES_PINK = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "pink_dyes"));
-    public static final TagKey<Item> DYES_GRAY = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "gray_dyes"));
-    public static final TagKey<Item> DYES_LIGHT_GRAY = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "light_gray_dyes"));
-    public static final TagKey<Item> DYES_CYAN = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "cyan_dyes"));
-    public static final TagKey<Item> DYES_PURPLE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "purple_dyes"));
-    public static final TagKey<Item> DYES_BLUE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "blue_dyes"));
-    public static final TagKey<Item> DYES_BROWN = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "brown_dyes"));
-    public static final TagKey<Item> DYES_GREEN = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "green_dyes"));
-    public static final TagKey<Item> DYES_RED = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "red_dyes"));
-    public static final TagKey<Item> DYES_BLACK = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "black_dyes"));
+    public static final TagKey<Item> DYES_WHITE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/white"));
+    public static final TagKey<Item> DYES_ORANGE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/orange"));
+    public static final TagKey<Item> DYES_MAGENTA = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/magenta"));
+    public static final TagKey<Item> DYES_LIGHT_BLUE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/light_blue"));
+    public static final TagKey<Item> DYES_YELLOW = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/yellow"));
+    public static final TagKey<Item> DYES_LIME = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/lime"));
+    public static final TagKey<Item> DYES_PINK = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/pink"));
+    public static final TagKey<Item> DYES_GRAY = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/gray"));
+    public static final TagKey<Item> DYES_LIGHT_GRAY = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/light_gray"));
+    public static final TagKey<Item> DYES_CYAN = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/cyan"));
+    public static final TagKey<Item> DYES_PURPLE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/purple"));
+    public static final TagKey<Item> DYES_BLUE = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/blue"));
+    public static final TagKey<Item> DYES_BROWN = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/brown"));
+    public static final TagKey<Item> DYES_GREEN = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/green"));
+    public static final TagKey<Item> DYES_RED = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/red"));
+    public static final TagKey<Item> DYES_BLACK = TagKey.create(Registries.ITEM, Identifier.tryBuild("c", "dyes/black"));
 
     public static final TagKey<Block> FENCES = TagKey.create(Registries.BLOCK, Identifier.tryBuild("c", "fences"));
 

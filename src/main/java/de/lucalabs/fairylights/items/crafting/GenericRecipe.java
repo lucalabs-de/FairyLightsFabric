@@ -25,13 +25,8 @@ public final class GenericRecipe extends CustomRecipe {
     public static final EmptyRegularIngredient EMPTY = new EmptyRegularIngredient();
 
     private final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer;
-    private final ItemStack output;
-    private final RegularIngredient[] ingredients;
-    private final AuxiliaryIngredient<?>[] auxiliaryIngredients;
-
-    private final int width;
-    private final int height;
-    private final int outputIngredient;
+    private Supplier<GenericRecipe> source;
+    private Data data;
 
     private ItemStack result = ItemStack.EMPTY;
     private int room;
@@ -42,24 +37,43 @@ public final class GenericRecipe extends CustomRecipe {
         Preconditions.checkArgument(width > 0, "width must be greater than zero");
         Preconditions.checkArgument(height > 0, "height must be greater than zero");
         this.serializer = Objects.requireNonNull(serializer, "serializer");
-        this.output = Objects.requireNonNull(output, "output");
-        this.ingredients = Objects.requireNonNull(ingredients, "ingredients");
-        this.auxiliaryIngredients = checkIngredients(ingredients, Objects.requireNonNull(auxiliaryIngredients, "auxiliaryIngredients"));
-        this.width = width;
-        this.height = height;
-        this.outputIngredient = outputIngredient;
+        this.data = new Data(
+                Objects.requireNonNull(output, "output"),
+                Objects.requireNonNull(ingredients, "ingredients"),
+                checkIngredients(ingredients, Objects.requireNonNull(auxiliaryIngredients, "auxiliaryIngredients")),
+                width,
+                height,
+                outputIngredient
+        );
         this.room = -1;
+    }
+
+    public GenericRecipe(final Supplier<? extends RecipeSerializer<GenericRecipe>> serializer, final Supplier<GenericRecipe> source) {
+        this.serializer = Objects.requireNonNull(serializer, "serializer");
+        this.source = Objects.requireNonNull(source, "source");
+        this.room = -1;
+    }
+
+    private Data data() {
+        if (this.data == null) {
+            this.data = this.source.get().data();
+            this.source = null;
+        }
+        return this.data;
+    }
+
+    private record Data(ItemStack output, RegularIngredient[] ingredients, AuxiliaryIngredient<?>[] auxiliaryIngredients, int width, int height, int outputIngredient) {
     }
 
     private int getRoom() {
         if (this.room < 0) {
             int room = 0;
-            for (final RegularIngredient ing : this.ingredients) {
+            for (final RegularIngredient ing : this.data().ingredients()) {
                 if (ing.getInputs().isEmpty()) {
                     room++;
                 }
             }
-            for (final AuxiliaryIngredient<?> aux : this.auxiliaryIngredients) {
+            for (final AuxiliaryIngredient<?> aux : this.data().auxiliaryIngredients()) {
                 if (aux.isRequired()) {
                     room--;
                 }
@@ -71,7 +85,7 @@ public final class GenericRecipe extends CustomRecipe {
 
     @Override
     public boolean isSpecial() {
-        return this.output.isEmpty();
+        return this.data().output().isEmpty();
     }
 
     @Override
@@ -80,29 +94,29 @@ public final class GenericRecipe extends CustomRecipe {
     }
 
     public ItemStack getOutput() {
-        return this.output.copy();
+        return this.data().output().copy();
     }
 
     public RegularIngredient[] getGenericIngredients() {
-        return this.ingredients.clone();
+        return this.data().ingredients().clone();
     }
 
     public AuxiliaryIngredient<?>[] getAuxiliaryIngredients() {
-        return this.auxiliaryIngredients.clone();
+        return this.data().auxiliaryIngredients().clone();
     }
 
     public int getWidth() {
-        return this.width;
+        return this.data().width();
     }
 
     public int getHeight() {
-        return this.height;
+        return this.data().height();
     }
 
     public boolean canCraftInDimensions(final int width, final int height) {
-        return this.width <= width
-                && this.height <= height
-                && (this.getRoom() >= 0 || width * height - this.width * this.height + this.getRoom() >= 0);
+        return this.data().width() <= width
+                && this.data().height() <= height
+                && (this.getRoom() >= 0 || width * height - this.data().width() * this.data().height() + this.getRoom() >= 0);
     }
 
     @Override
@@ -111,8 +125,8 @@ public final class GenericRecipe extends CustomRecipe {
         if (!this.canCraftInDimensions(inventory.width(), inventory.height())) {
             return false;
         }
-        final int scanWidth = inventory.width() + 1 - this.width;
-        final int scanHeight = inventory.height() + 1 - this.height;
+        final int scanWidth = inventory.width() + 1 - this.data().width();
+        final int scanHeight = inventory.height() + 1 - this.data().height();
         // iterate over possible origins for recipe (in case it is smaller than the crafting table)
         for (int i = 0, end = scanWidth * scanHeight; i < end; i++) {
             final int x = i % scanWidth;
@@ -134,12 +148,12 @@ public final class GenericRecipe extends CustomRecipe {
 
 
     private ItemStack getResult(final CraftingInput inventory, final int originX, final int originY, final IntUnaryOperator funcX) {
-        final MatchResultRegular[] match = new MatchResultRegular[this.ingredients.length];
+        final MatchResultRegular[] match = new MatchResultRegular[this.data().ingredients().length];
         final Multimap<AuxiliaryIngredient<?>, MatchResultAuxiliary> auxMatchResults = LinkedListMultimap.create();
         final Map<AuxiliaryIngredient<?>, Integer> auxMatchTotals = new HashMap<>();
         final Set<GenericIngredient<?, ?>> presentCalled = new HashSet<>();
         final List<MatchResultAuxiliary> auxResults = new ArrayList<>();
-        Item item = this.output.getItem();
+        Item item = this.data().output().getItem();
         final CompoundTag tag = new CompoundTag();
         for (int i = 0, w = inventory.width(), size = w * inventory.height(); i < size; i++) {
             final int x = i % w;
@@ -148,15 +162,15 @@ public final class GenericRecipe extends CustomRecipe {
             final int ingY = y - originY;
             final ItemStack input = inventory.getItem(i);
             if (this.contains(ingX, ingY)) {
-                final int index = funcX.applyAsInt(ingX) + ingY * this.width;
-                final RegularIngredient ingredient = this.ingredients[index];
+                final int index = funcX.applyAsInt(ingX) + ingY * this.data().width();
+                final RegularIngredient ingredient = this.data().ingredients()[index];
                 final MatchResultRegular result = ingredient.matches(input);
                 if (!result.doesMatch()) {
                     return ItemStack.EMPTY;
                 }
                 match[index] = result;
                 result.forMatch(presentCalled, tag);
-                if (index == this.outputIngredient) {
+                if (index == this.data().outputIngredient()) {
                     final CompoundTag inputTag = StackData.get(input);
                     if (inputTag != null) {
                         if (tag.isEmpty()) {
@@ -171,7 +185,7 @@ public final class GenericRecipe extends CustomRecipe {
                 }
             } else if (!EMPTY.matches(input).doesMatch()) {
                 boolean nonAuxiliary = true;
-                for (final AuxiliaryIngredient<?> auxiliaryIngredient : this.auxiliaryIngredients) {
+                for (final AuxiliaryIngredient<?> auxiliaryIngredient : this.data().auxiliaryIngredients()) {
                     final MatchResultAuxiliary result = auxiliaryIngredient.matches(input);
                     if (result.doesMatch()) {
                         if (result.isAtLimit(auxMatchTotals.getOrDefault(result.ingredient, 0))) {
@@ -196,12 +210,12 @@ public final class GenericRecipe extends CustomRecipe {
         for (final MatchResultAuxiliary result : auxResults) {
             result.notifyAbsence(presentCalled, absentCalled, tag);
         }
-        for (final AuxiliaryIngredient<?> ingredient : this.auxiliaryIngredients) {
+        for (final AuxiliaryIngredient<?> ingredient : this.data().auxiliaryIngredients()) {
             if (ingredient.process(auxMatchResults, tag)) {
                 return ItemStack.EMPTY;
             }
         }
-        final ItemStack output = this.output.isEmpty() ? new ItemStack(item) : this.output.copy();
+        final ItemStack output = this.data().output().isEmpty() ? new ItemStack(item) : this.data().output().copy();
         if (!tag.isEmpty()) {
             StackData.set(output, tag);
         }
@@ -209,7 +223,7 @@ public final class GenericRecipe extends CustomRecipe {
     }
 
     private boolean contains(final int x, final int y) {
-        return x >= 0 && y >= 0 && x < this.width && y < this.height;
+        return x >= 0 && y >= 0 && x < this.data().width() && y < this.data().height();
     }
 
     @Override

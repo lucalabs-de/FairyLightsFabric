@@ -3,7 +3,7 @@ package de.lucalabs.fairylights.integrations.rei;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import de.lucalabs.fairylights.FairyLights;
-import de.lucalabs.fairylights.integrations.jei.GenericRecipeLayout;
+import de.lucalabs.fairylights.integrations.common.GenericRecipeLayout;
 import de.lucalabs.fairylights.items.crafting.GenericRecipe;
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +25,7 @@ public class FairyLightReiPlugin implements REIClientPlugin {
                 return;
             }
             final Recipe<?> recipe = entry.getValue().codec().codec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
-            if (recipe instanceof final GenericRecipe generic && generic.isSpecial()) {
+            if (recipe instanceof final GenericRecipe generic) {
                 final GenericRecipeLayout layout = new GenericRecipeLayout(generic);
                 final List<EntryIngredient> inputs = layout.getInputs().stream().map(EntryIngredients::ofItemStacks).toList();
                 final List<EntryIngredient> outputs = List.of(EntryIngredients.ofItemStacks(layout.getOutputs()));
