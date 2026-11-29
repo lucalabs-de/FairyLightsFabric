@@ -45,15 +45,18 @@ public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEnt
         super.extractRenderState(entity, state, delta);
         state.fastener = FairyLightComponents.FASTENER.get(entity).get().orElse(null);
         state.delta = delta;
+        state.hidden = entity.isHidden();
     }
 
     @Override
     public void submit(final State state, final PoseStack matrix, final SubmitNodeCollector collector, final CameraRenderState camera) {
         final ExtraModels.Baked model = ExtraModels.get(ExtraModels.FENCE_FASTENER);
         RenderConstants.submit(collector, matrix, (local, source) -> {
-            local.pushPose();
-            FastenerRenderer.renderBakedModel(model, local, RenderConstants.atlasSolid(source), 1.0F, 1.0F, 1.0F, state.lightCoords, OverlayTexture.NO_OVERLAY);
-            local.popPose();
+            if (!state.hidden) {
+                local.pushPose();
+                FastenerRenderer.renderBakedModel(model, local, RenderConstants.atlasSolid(source), 1.0F, 1.0F, 1.0F, state.lightCoords, OverlayTexture.NO_OVERLAY);
+                local.popPose();
+            }
             if (state.fastener != null) {
                 this.renderer.render(state.fastener, state.delta, local, source, state.lightCoords, OverlayTexture.NO_OVERLAY);
             }
@@ -64,5 +67,6 @@ public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEnt
     public static final class State extends EntityRenderState {
         Fastener<?> fastener;
         float delta;
+        boolean hidden;
     }
 }

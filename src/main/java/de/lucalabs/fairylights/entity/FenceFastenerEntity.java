@@ -20,6 +20,9 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,6 +32,7 @@ import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -36,6 +40,8 @@ import net.minecraft.world.phys.AABB;
 
 public final class FenceFastenerEntity extends HangingEntity {
     private static final double HALF_SIZE = 3.0D / 16.0D;
+
+    private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(FenceFastenerEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int surfaceCheckTime;
 
@@ -77,6 +83,16 @@ public final class FenceFastenerEntity extends HangingEntity {
             }
         }
         return null;
+    }
+
+    @Override
+    protected void defineSynchedData(final SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HIDDEN, false);
+    }
+
+    public boolean isHidden() {
+        return this.entityData.get(HIDDEN);
     }
 
     @Override
@@ -195,17 +211,27 @@ public final class FenceFastenerEntity extends HangingEntity {
             }
             return InteractionResult.SUCCESS;
         }
+        if (stack.is(Items.STICK)) {
+            if (this.level().isClientSide()) {
+                player.swing(hand);
+            } else {
+                this.entityData.set(HIDDEN, !this.isHidden());
+            }
+            return InteractionResult.SUCCESS;
+        }
         return super.interact(player, hand, hit);
     }
 
     @Override
     protected void addAdditionalSaveData(final ValueOutput output) {
         output.store("pos", BlockPos.CODEC, this.pos);
+        output.putBoolean("hidden", this.isHidden());
     }
 
     @Override
     protected void readAdditionalSaveData(final ValueInput input) {
         this.pos = input.read("pos", BlockPos.CODEC).orElse(this.pos);
+        this.entityData.set(HIDDEN, input.getBooleanOr("hidden", false));
     }
 
     @Override
