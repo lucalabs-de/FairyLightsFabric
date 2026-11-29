@@ -48,7 +48,13 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
             final ItemStack heldStack,
             final InteractionHand hand) {
 
-        if (featureType == FEATURE && heldStack.is(Tags.PENNANTS)) { // OreDictUtils.isDye(heldStack)) {
+        if (featureType == FEATURE && DyeableItem.applyDye(this.pattern, feature, heldStack, player)) {
+            this.computeCatenary();
+            this.world.playSound(null, hit.x, hit.y, hit.z, FairyLightSounds.FEATURE_COLOR_CHANGE, SoundSource.BLOCKS, 1, 1);
+            return true;
+        }
+
+        if (featureType == FEATURE && heldStack.is(Tags.PENNANTS)) {
             final int index = feature % this.pattern.size();
             final ItemStack pennant = this.pattern.get(index);
             if (!ItemStack.matches(pennant, heldStack)) {

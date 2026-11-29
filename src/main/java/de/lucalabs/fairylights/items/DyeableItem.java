@@ -2,10 +2,13 @@ package de.lucalabs.fairylights.items;
 
 import de.lucalabs.fairylights.util.StackData;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import de.lucalabs.fairylights.util.OreDictUtils;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
@@ -41,6 +44,25 @@ public final class DyeableItem {
 
     public static Component getDisplayName(final ItemStack stack, final Component name) {
         return Component.translatable("format.fairylights.colored", getColorName(getColor(stack)), name);
+    }
+
+    public static boolean applyDye(final List<ItemStack> pattern, final int feature, final ItemStack dye, final Player player) {
+        if (pattern.isEmpty() || !OreDictUtils.isDye(dye)) {
+            return false;
+        }
+        final int index = feature % pattern.size();
+        final ItemStack target = pattern.get(index);
+        final boolean plainColor = target.getItem() instanceof PennantItem
+                || target.getItem() instanceof ColorLightItem && !StackData.getOrEmpty(target).contains("colors");
+        final int color = getColor(OreDictUtils.getDyeColor(dye));
+        if (!plainColor || getColor(target) == color) {
+            return false;
+        }
+        pattern.set(index, setColor(target.copy(), color));
+        if (!player.getAbilities().instabuild) {
+            dye.shrink(1);
+        }
+        return true;
     }
 
     public static int getColor(final DyeColor color) {

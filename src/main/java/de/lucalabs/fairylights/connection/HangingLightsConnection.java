@@ -13,6 +13,7 @@ import de.lucalabs.fairylights.sounds.FairyLightSounds;
 import de.lucalabs.fairylights.string.StringType;
 import de.lucalabs.fairylights.string.StringTypes;
 import de.lucalabs.fairylights.util.ItemHelper;
+import de.lucalabs.fairylights.items.DyeableItem;
 import de.lucalabs.fairylights.util.Tags;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -69,6 +70,12 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
             final int feature,
             final ItemStack heldStack,
             final InteractionHand hand) {
+
+        if (featureType == FEATURE && DyeableItem.applyDye(this.pattern, feature, heldStack, player)) {
+            this.computeCatenary();
+            this.world.playSound(null, hit.x, hit.y, hit.z, FairyLightSounds.FEATURE_COLOR_CHANGE, SoundSource.BLOCKS, 1, 1);
+            return true;
+        }
 
         if (featureType == FEATURE && heldStack.is(Tags.LIGHTS)) {
             final int index = feature % this.pattern.size();
