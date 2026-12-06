@@ -12,6 +12,7 @@ import de.lucalabs.fairylights.main.util.Utils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
@@ -23,16 +24,37 @@ import static de.lucalabs.fairylights.main.items.components.FairyLightItemCompon
 
 public class ComponentRecords {
 
+    public static final Codec<List<ItemStack>> PATTERN_CODEC = ItemStack.OPTIONAL_CODEC.listOf()
+            .xmap(ComponentRecords::withoutEmpty, Function.identity());
+
+    /**
+     * Returns an immutable, deep copy of the given pattern without empty stacks.
+     * <p>
+     * Patterns move between item components and connections. ItemStacks are mutable, so sharing instances lets a
+     * change on one side (e.g. a pennant swapped out of a connection being merged into the player's inventory, which
+     * shrinks it to 0) silently corrupt the other. Every such boundary must therefore copy.
+     */
+    public static List<ItemStack> copyPattern(final List<ItemStack> pattern) {
+        if (pattern == null) {
+            return List.of();
+        }
+        return pattern.stream().filter(stack -> !stack.isEmpty()).map(ItemStack::copy).toList();
+    }
+
+    private static List<ItemStack> withoutEmpty(final List<ItemStack> pattern) {
+        return pattern.stream().filter(stack -> !stack.isEmpty()).toList();
+    }
+
     public record ConnectionLogic(List<ItemStack> pattern, Optional<StringType> string, Optional<Integer> color) {
         public static final Codec<ConnectionLogic> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ItemStack.CODEC.listOf().fieldOf("pattern").forGetter(ConnectionLogic::pattern),
+                PATTERN_CODEC.fieldOf("pattern").forGetter(ConnectionLogic::pattern),
                 StringType.CODEC.optionalFieldOf("string").forGetter(ConnectionLogic::string),
                 Codec.INT.optionalFieldOf("color").forGetter(ConnectionLogic::color)
         ).apply(instance, ConnectionLogic::new));
 
         public PatchedDataComponentMap toComponents() {
             PatchedDataComponentMap comps = new PatchedDataComponentMap(DataComponentMap.EMPTY);
-            comps.set(PATTERN, pattern());
+            comps.set(PATTERN, copyPattern(pattern()));
 
             color.ifPresent(color -> comps.set(COLOR, color));
             string.ifPresent(string -> comps.set(STRING, string));
@@ -56,7 +78,7 @@ public class ComponentRecords {
                 b.stringType(i.get(STRING));
             }
             if (i.has(PATTERN)) {
-                b.pattern(i.get(PATTERN));
+                b.pattern(copyPattern(i.get(PATTERN)));
             }
             if (i.has(COLOR)) {
                 b.color(i.get(COLOR));

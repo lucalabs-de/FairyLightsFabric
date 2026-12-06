@@ -46,7 +46,7 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
             final ItemStack heldStack,
             final InteractionHand hand) {
 
-        if (featureType == FEATURE && heldStack.is(Tags.PENNANTS)) { //OreDictUtils.isDye(heldStack)) {
+        if (featureType == FEATURE && !this.pattern.isEmpty() && heldStack.is(Tags.PENNANTS)) { //OreDictUtils.isDye(heldStack)) {
             final int index = feature % this.pattern.size();
             final ItemStack pennant = this.pattern.get(index);
             if (!ItemStack.matches(pennant, heldStack)) {
@@ -95,13 +95,13 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
     @Override
     public ComponentRecords.ConnectionLogic.Builder serializeLogic() {
         final ComponentRecords.ConnectionLogic.Builder logic = super.serializeLogic();
-        logic.pattern(this.pattern);
+        logic.pattern(ComponentRecords.copyPattern(this.pattern));
         return logic;
     }
 
     @Override
     public void deserializeLogic(final ComponentRecords.ConnectionLogic logic) {
         super.deserializeLogic(logic);
-        this.pattern = new ArrayList<>(logic.pattern());
+        this.pattern = new ArrayList<>(ComponentRecords.copyPattern(logic.pattern()));
     }
 }

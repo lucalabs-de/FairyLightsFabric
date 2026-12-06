@@ -35,7 +35,7 @@ public final class FairyLightItemComponents {
     public static final DataComponentType<List<ItemStack>> PATTERN = Registry.register(
             BuiltInRegistries.DATA_COMPONENT_TYPE,
             Common.id("pattern"),
-            DataComponentType.<List<ItemStack>>builder().persistent(ItemStack.CODEC.listOf()).build()
+            DataComponentType.<List<ItemStack>>builder().persistent(ComponentRecords.PATTERN_CODEC).build()
     );
 
     public static final DataComponentType<Boolean> TWINKLE = Registry.register(

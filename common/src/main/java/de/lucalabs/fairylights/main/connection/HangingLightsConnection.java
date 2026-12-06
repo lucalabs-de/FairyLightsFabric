@@ -67,7 +67,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
             final ItemStack heldStack,
             final InteractionHand hand) {
 
-        if (featureType == FEATURE && heldStack.is(Tags.LIGHTS)) {
+        if (featureType == FEATURE && !this.pattern.isEmpty() && heldStack.is(Tags.LIGHTS)) {
             final int index = feature % this.pattern.size();
             final ItemStack light = this.pattern.get(index);
             if (!ItemStack.matches(light, heldStack)) {
@@ -238,13 +238,13 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
 
     @Override
     public ComponentRecords.ConnectionLogic.Builder serializeLogic() {
-        return super.serializeLogic().stringType(this.string).pattern(this.pattern);
+        return super.serializeLogic().stringType(this.string).pattern(ComponentRecords.copyPattern(this.pattern));
     }
 
     @Override
     public void deserializeLogic(final ComponentRecords.ConnectionLogic logic) {
         super.deserializeLogic(logic);
         this.string = logic.string().orElseThrow();
-        this.pattern = new ArrayList<>(logic.pattern());
+        this.pattern = new ArrayList<>(ComponentRecords.copyPattern(logic.pattern()));
     }
 }
