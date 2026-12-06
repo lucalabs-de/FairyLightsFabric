@@ -1,25 +1,31 @@
 package de.lucalabs.fairylights.data;
 
-import com.google.gson.JsonObject;
 import de.lucalabs.fairylights.FairyLights;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.CriterionMerger;
-import net.minecraft.advancement.criterion.CriterionConditions;
-import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
-import net.minecraft.data.server.recipe.RecipeJsonProvider;
-import net.minecraft.predicate.entity.LootContextPredicate;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.util.Identifier;
-
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 
 public class GenericRecipeBuilder {
     private final RecipeSerializer<?> serializer;
 
-    private final Advancement.Builder advancementBuilder = Advancement.Builder.create();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
     public GenericRecipeBuilder(final RecipeSerializer<?> serializer) {
         this.serializer = Objects.requireNonNull(serializer, "serializer");
@@ -29,69 +35,66 @@ public class GenericRecipeBuilder {
         return new GenericRecipeBuilder(serializer);
     }
 
-    public GenericRecipeBuilder unlockedBy(final String name, final CriterionConditions criterion) {
-        this.advancementBuilder.criterion(name, criterion);
+    public GenericRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
-    public void build(final Consumer<RecipeJsonProvider> consumer, final Identifier id) {
-        final Supplier<JsonObject> advancementBuilder;
-        final Identifier advancementId;
-        if (this.advancementBuilder.getCriteria().isEmpty()) {
-            advancementBuilder = () -> null;
-            advancementId = new Identifier("");
-        } else {
-            advancementBuilder = this.advancementBuilder.parent(new Identifier("recipes/root"))
-                    .criterion("has_the_recipe", new RecipeUnlockedCriterion.Conditions(LootContextPredicate.EMPTY, id))
-                    .rewards(AdvancementRewards.Builder.recipe(id))
-                    .criteriaMerger(CriterionMerger.OR)
-                    ::toJson;
-            advancementId = new Identifier(id.getNamespace(), "recipes/" + FairyLights.ID + "/" + id.getPath());
+    public void build(final RecipeOutput output, final Identifier id) {
+        final ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
+        final var recipe = new SerializedOnly(this.serializer);
+        if (this.criteria.isEmpty()) {
+            output.accept(key, recipe, null);
+            return;
         }
-        consumer.accept(new Result(this.serializer, id, advancementBuilder, advancementId));
+        final var advancement = output.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .rewards(AdvancementRewards.Builder.recipe(key))
+                .requirements(AdvancementRequirements.Strategy.OR);
+        this.criteria.forEach(advancement::addCriterion);
+        output.accept(key, recipe, advancement.build(Identifier.fromNamespaceAndPath(id.getNamespace(), "recipes/" + FairyLights.ID + "/" + id.getPath())));
     }
 
-    static class Result implements RecipeJsonProvider {
-        final RecipeSerializer<?> serializer;
-
-        final Identifier id;
-        final Supplier<JsonObject> advancementJson;
-        final Identifier advancementId;
-
-        public Result(
-                final RecipeSerializer<?> serializer,
-                final Identifier id,
-                final Supplier<JsonObject> advancementJson,
-                final Identifier advancementId) {
-
-            this.serializer = serializer;
-            this.id = id;
-            this.advancementJson = advancementJson;
-            this.advancementId = advancementId;
+    @SuppressWarnings("unchecked")
+    private record SerializedOnly(RecipeSerializer<?> serializer) implements Recipe<CraftingInput> {
+        @Override
+        public boolean matches(final CraftingInput input, final Level level) {
+            return false;
         }
 
         @Override
-        public void serialize(final JsonObject json) {
+        public ItemStack assemble(final CraftingInput input) {
+            return ItemStack.EMPTY;
         }
 
         @Override
-        public RecipeSerializer<?> getSerializer() {
-            return this.serializer;
+        public boolean showNotification() {
+            return false;
         }
 
         @Override
-        public Identifier getRecipeId() {
-            return this.id;
+        public String group() {
+            return "";
         }
 
         @Override
-        public JsonObject toAdvancementJson() {
-            return this.advancementJson.get();
+        public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+            return (RecipeSerializer<? extends Recipe<CraftingInput>>) this.serializer;
         }
 
         @Override
-        public Identifier getAdvancementId() {
-            return this.advancementId;
+        public RecipeType<? extends Recipe<CraftingInput>> getType() {
+            return RecipeType.CRAFTING;
+        }
+
+        @Override
+        public PlacementInfo placementInfo() {
+            return PlacementInfo.NOT_PLACEABLE;
+        }
+
+        @Override
+        public RecipeBookCategory recipeBookCategory() {
+            return RecipeBookCategories.CRAFTING_MISC;
         }
     }
 }

@@ -2,21 +2,21 @@ package de.lucalabs.fairylights.blocks.entity;
 
 import de.lucalabs.fairylights.FairyLights;
 import de.lucalabs.fairylights.blocks.FairyLightBlocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
-
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class FairyLightBlockEntities {
 
     public static final BlockEntityType<FastenerBlockEntity> FASTENER = register(
             "fastener",
-            () -> BlockEntityType.Builder.create(FastenerBlockEntity::new, FairyLightBlocks.FASTENER).build(null));
+            () -> FabricBlockEntityTypeBuilder.create(FastenerBlockEntity::new, FairyLightBlocks.FASTENER).build());
 
-    public static final BlockEntityType<LightBlockEntity> LIGHT = register("light", () -> BlockEntityType.Builder.create(LightBlockEntity::new,
+    public static final BlockEntityType<LightBlockEntity> LIGHT = register("light", () -> FabricBlockEntityTypeBuilder.create(LightBlockEntity::new,
             FairyLightBlocks.FAIRY_LIGHT,
             FairyLightBlocks.PAPER_LANTERN,
             FairyLightBlocks.ORB_LANTERN,
@@ -35,14 +35,14 @@ public final class FairyLightBlockEntities {
             FairyLightBlocks.METEOR_LIGHT,
             FairyLightBlocks.OIL_LANTERN,
             FairyLightBlocks.CANDLE_LANTERN,
-            FairyLightBlocks.INCANDESCENT_LIGHT).build(null));
+            FairyLightBlocks.INCANDESCENT_LIGHT).build());
 
     private FairyLightBlockEntities() {
     }
 
     private static <T extends BlockEntity> BlockEntityType<T> register(final String name, Supplier<BlockEntityType<T>> supplier) {
-        Identifier identifier = Identifier.of(FairyLights.ID, name);
-        return Registry.register(Registries.BLOCK_ENTITY_TYPE, identifier, supplier.get());
+        Identifier identifier = Identifier.fromNamespaceAndPath(FairyLights.ID, name);
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier, supplier.get());
     }
 
     public static void initialize() {
