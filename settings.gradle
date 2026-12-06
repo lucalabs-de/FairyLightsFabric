@@ -24,3 +24,4 @@ plugins {
 rootProject.name = 'Fairy Lights'
 include('common')
 include('fabric')
+include('neoforge')

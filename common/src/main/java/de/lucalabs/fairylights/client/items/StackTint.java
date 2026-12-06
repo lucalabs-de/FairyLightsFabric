@@ -21,6 +21,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 public record StackTint(Kind kind, int index) implements ItemTintSource {
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "stack");
+
     private static final int HANGING_PATTERN_FALLBACK = 0xFFD584;
     private static final int WHITE = 0xFFFFFF;
 
@@ -30,7 +32,7 @@ public record StackTint(Kind kind, int index) implements ItemTintSource {
     ).apply(instance, StackTint::new));
 
     public static void register() {
-        ItemTintSources.ID_MAPPER.put(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "stack"), CODEC);
+        ItemTintSources.ID_MAPPER.put(ID, CODEC);
     }
 
     @Override
