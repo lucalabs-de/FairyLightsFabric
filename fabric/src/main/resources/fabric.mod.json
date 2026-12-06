@@ -1,0 +1,55 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "${mod_name}",
+	"description": "${description}",
+	"authors": [
+		"${mod_author}"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/lucalabs-de/FairyLightsFabric"
+	},
+	"license": "${license}",
+	"icon": "assets/fairylights/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"de.lucalabs.fairylights.FairyLights"
+		],
+		"client": [
+			"de.lucalabs.fairylights.client.FairyLightsClient"
+		],
+		"fabric-datagen": [
+			"de.lucalabs.fairylights.client.FairyLightsDataGenerator"
+		],
+		"cardinal-components": [
+			"de.lucalabs.fairylights.main.components.FairyLightComponents"
+		],
+		"jei_mod_plugin": [
+			"de.lucalabs.fairylights.integrations.jei.FairyLightJeiPlugin"
+		],
+		"rei_client": [
+			"de.lucalabs.fairylights.integrations.rei.FairyLightReiPlugin"
+		]
+	},
+	"mixins": [
+		"${mod_id}.mixins.json"
+	],
+	"custom": {
+		"cardinal-components": [
+			"fairylights:fastener"
+		]
+	},
+	"accessWidener": "${mod_id}.accesswidener",
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"fabric-api": "*",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

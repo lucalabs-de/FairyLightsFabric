@@ -1,0 +1,106 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.fabricmc.fabric-loom'
+    id 'com.modrinth.minotaur' version '2.+'
+}
+
+repositories {
+    maven {
+        name = 'Ladysnake Mods'
+        url = 'https://maven.ladysnake.org/releases'
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+    maven {
+        name = 'shedaniel'
+        url = 'https://maven.shedaniel.me/'
+    }
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:${minecraft_version}")
+    implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
+
+    implementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}")
+    implementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}")
+    implementation("org.ladysnake.cardinal-components-api:cardinal-components-block:${cca_version}")
+
+    include("org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}")
+    include("org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}")
+    include("org.ladysnake.cardinal-components-api:cardinal-components-block:${cca_version}")
+
+    compileOnly("mezz.jei:jei-${jei_mc_version}-common-api:${jei_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-${jei_mc_version}-fabric-api:${jei_version}") { transitive = false }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}") { transitive = false }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}") { transitive = false }
+    if (project.enable_jei.toBoolean()) {
+        localRuntime("mezz.jei:jei-${jei_mc_version}-fabric:${jei_version}") { transitive = false }
+    }
+}
+
+fabricApi {
+    configureDataGeneration {
+        client = true
+        // the generated recipes are loader independent, so they are written to the common project
+        outputDirectory = project(':common').file('src/main/generated')
+        // common already ships them, see common/build.gradle
+        addToResources = false
+    }
+}
+
+loom {
+    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('runs/server')
+        }
+    }
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}
+
+import com.modrinth.minotaur.dependencies.ModDependency
+
+modrinth {
+    token = System.getenv('MODRINTH_TOKEN')
+    projectId = 'OuLVx5LM' // The ID of your Modrinth project. Slugs will not work.
+    versionNumber = "${project.version}_fabric"
+    uploadFile = jar
+    gameVersions = [minecraft_version] // An array of game versions the version supports
+    loaders = ['fabric']
+    dependencies = [
+            new ModDependency('P7dR8mSH', 'required') // Creates a new required dependency on Fabric API
+    ]
+}
