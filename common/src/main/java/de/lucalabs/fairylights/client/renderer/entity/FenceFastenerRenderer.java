@@ -31,8 +31,8 @@ public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEnt
     }
 
     @Override
-    public boolean shouldRender(final FenceFastenerEntity entity, final Frustum frustum, final double x, final double y, final double z) {
-        return entity.getCullingBounds().map(frustum::isVisible).orElseGet(() -> super.shouldRender(entity, frustum, x, y, z));
+    public boolean shouldRender(final FenceFastenerEntity entity, final Frustum frustum, final double x, final double y, final double z, final float partialTicks) {
+        return entity.getCullingBounds().map(frustum::isVisible).orElseGet(() -> super.shouldRender(entity, frustum, x, y, z, partialTicks));
     }
 
     @Override

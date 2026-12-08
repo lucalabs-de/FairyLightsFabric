@@ -42,6 +42,12 @@ public abstract class ForwardingVertexConsumer implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setUv3(final float u, final float v) {
+        this.delegate().setUv3(u, v);
+        return this;
+    }
+
+    @Override
     public VertexConsumer setNormal(final float x, final float y, final float z) {
         this.delegate().setNormal(x, y, z);
         return this;

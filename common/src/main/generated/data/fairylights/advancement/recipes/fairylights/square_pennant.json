@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "fairylights:square_pennant"
+        "recipes": "fairylights:square_pennant"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

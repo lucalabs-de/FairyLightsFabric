@@ -7,12 +7,14 @@ import de.lucalabs.fairylights.main.util.Tags;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 public final class FairyLightRecipeProvider extends FabricRecipeProvider {
@@ -21,8 +23,11 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
     }
 
     @Override
-    protected RecipeProvider createRecipeProvider(final HolderLookup.Provider registries, final RecipeOutput output) {
-        return new Recipes(registries, output);
+    protected RecipeProvider createRecipeProvider(
+            final HolderLookup.Provider registries,
+            final BootstrapContext<Recipe<?>> recipeOutput,
+            final BootstrapContext<Advancement> advancementOutput) {
+        return new Recipes(recipeOutput, advancementOutput);
     }
 
     @Override
@@ -31,8 +36,8 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
     }
 
     private static final class Recipes extends RecipeProvider {
-        Recipes(final HolderLookup.Provider registries, final RecipeOutput output) {
-            super(registries, output);
+        Recipes(final BootstrapContext<Recipe<?>> recipeOutput, final BootstrapContext<Advancement> advancementOutput) {
+            super(recipeOutput, advancementOutput);
         }
 
         @Override

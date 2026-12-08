@@ -15,8 +15,7 @@ import de.lucalabs.fairylights.main.net.serverbound.InteractionConnectionMessage
 import de.lucalabs.fairylights.client.renderer.RenderConstants;
 import de.lucalabs.fairylights.main.util.Curve;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -33,7 +32,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -56,9 +55,9 @@ public final class ClientEventHandler {
     /**
      * Called by the loader after translucent level geometry has been rendered.
      */
-    public static void onLevelRender(final Vec3 cameraPos, final PoseStack matrix, final MultiBufferSource source) {
+    public static void onLevelRender(final Vec3 cameraPos, final PoseStack matrix, final SubmitNodeCollector collector) {
         if (Minecraft.getInstance().hitResult instanceof final EntityHitResult hit) {
-            onDrawEntityHighlight(hit.getEntity(), cameraPos, matrix, source);
+            onDrawEntityHighlight(hit.getEntity(), cameraPos, matrix, collector);
         }
     }
 
@@ -66,13 +65,13 @@ public final class ClientEventHandler {
             final Entity entity,
             final Vec3 pos,
             final PoseStack matrix,
-            final MultiBufferSource buf) {
+            final SubmitNodeCollector collector) {
 
         if (entity instanceof FenceFastenerEntity) {
             drawFenceFastenerHighlight(
                     (FenceFastenerEntity) entity,
                     matrix,
-                    buf.getBuffer(RenderTypes.lines()),
+                    collector,
                     pos.x,
                     pos.y,
                     pos.z);
@@ -81,11 +80,15 @@ public final class ClientEventHandler {
                 matrix.pushPose();
                 final Vec3 p = hit.result.connection.getFastener().getConnectionPoint();
                 matrix.translate(p.x - pos.x, p.y - pos.y, p.z - pos.z);
-                renderHighlight(hit.result.connection, matrix, buf.getBuffer(RenderTypes.lines()));
+                collector.submitCustomGeometry(matrix, RenderTypes.lines(), (pose, buf) -> {
+                    final PoseStack local = new PoseStack();
+                    local.last().set(pose);
+                    renderHighlight(hit.result.connection, local, buf);
+                });
                 matrix.popPose();
             } else {
                 final AABB bb = hit.result.intersection.hitBox().move(-pos.x, -pos.y, -pos.z).inflate(0.002D);
-                renderBox(matrix, buf.getBuffer(RenderTypes.lines()), bb);
+                renderBox(matrix, collector, bb);
             }
         }
     }
@@ -93,7 +96,7 @@ public final class ClientEventHandler {
     private static void drawFenceFastenerHighlight(
             final FenceFastenerEntity fence,
             final PoseStack matrix,
-            final VertexConsumer buf,
+            final SubmitNodeCollector collector,
             final double dx,
             final double dy,
             final double dz) {
@@ -103,12 +106,12 @@ public final class ClientEventHandler {
         // Check if the server will allow interaction
         if (player != null && (player.hasLineOfSight(fence) || player.distanceToSqr(fence) <= 9.0D)) {
             final AABB selection = fence.getBoundingBox().move(-dx, -dy, -dz).inflate(0.002D);
-            renderBox(matrix, buf, selection);
+            renderBox(matrix, collector, selection);
         }
     }
 
-    private static void renderBox(final PoseStack matrix, final VertexConsumer buf, final AABB box) {
-        ShapeRenderer.renderShape(matrix, buf, Shapes.create(box), 0.0D, 0.0D, 0.0D, RenderConstants.HIGHLIGHT_COLOR, RenderConstants.HIGHLIGHT_LINE_WIDTH);
+    private static void renderBox(final PoseStack matrix, final SubmitNodeCollector collector, final AABB box) {
+        collector.submitShapeOutline(matrix, Shapes.create(box), RenderTypes.lines(), RenderConstants.HIGHLIGHT_COLOR, RenderConstants.HIGHLIGHT_LINE_WIDTH, false);
     }
 
     private static void renderHighlight(final Connection connection, final PoseStack matrix, final VertexConsumer buf) {
@@ -316,7 +319,7 @@ public final class ClientEventHandler {
         final ClientEventHandler.HitResult result;
 
         HitConnection(final Level world, final ClientEventHandler.HitResult result) {
-            super(EntityType.ITEM, world);
+            super(EntityTypes.ITEM, world);
             this.setId(-1);
             this.result = result;
             this.setPos(result.intersection.result());

@@ -16,7 +16,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
+import de.lucalabs.fairylights.client.renderer.RenderConstants.BufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import java.util.function.Function;
@@ -38,7 +38,7 @@ public class GarlandVineRenderer extends ConnectionRenderer<GarlandVineConnectio
             final Curve catenary,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final BufferSource source,
             final int packedLight,
             final int packedOverlay) {
         super.render(conn, catenary, delta, matrix, source, packedLight, packedOverlay);
@@ -47,10 +47,10 @@ public class GarlandVineRenderer extends ConnectionRenderer<GarlandVineConnectio
         catenary.visitPoints(0.25F, false, (index, x, y, z, yaw, pitch) -> {
             matrix.pushPose();
             matrix.translate(x, y, z);
-            matrix.mulPose(Axis.YP.rotation(-yaw));
-            matrix.mulPose(Axis.ZP.rotation(pitch));
-            matrix.mulPose(Axis.ZP.rotationDegrees(RAND.get(index + hash) * 45.0F));
-            matrix.mulPose(Axis.YP.rotationDegrees(RAND.get(index + 8 + hash) * 60.F + 90.0F));
+            matrix.rotate(Axis.YP.rotation(-yaw));
+            matrix.rotate(Axis.ZP.rotation(pitch));
+            matrix.rotate(Axis.ZP.rotationDegrees(RAND.get(index + hash) * 45.0F));
+            matrix.rotate(Axis.YP.rotationDegrees(RAND.get(index + 8 + hash) * 60.F + 90.0F));
             this.rings.setWhich(index % RING_COUNT);
             this.rings.renderToBuffer(matrix, buf, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
             matrix.popPose();

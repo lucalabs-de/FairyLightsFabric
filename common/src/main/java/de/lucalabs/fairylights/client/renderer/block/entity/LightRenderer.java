@@ -18,7 +18,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import de.lucalabs.fairylights.client.renderer.RenderConstants.BufferSource;
 
 public class LightRenderer {
     private final LightModelProvider<LightBehavior> defaultLight = LightModelProvider.of(new DefaultModel());
@@ -95,7 +95,7 @@ public class LightRenderer {
                 .build();
     }
 
-    public Data start(final MultiBufferSource source) {
+    public Data start(final BufferSource source) {
         return new Data(
                 RenderConstants.solid(source),
                 upwardNormal(RenderConstants.translucent(source)));

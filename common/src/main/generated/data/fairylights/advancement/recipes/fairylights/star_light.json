@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "fairylights:star_light"
+        "recipes": "fairylights:star_light"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

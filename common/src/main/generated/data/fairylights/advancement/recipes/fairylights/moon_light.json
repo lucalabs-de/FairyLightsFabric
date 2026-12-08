@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "fairylights:moon_light"
+        "recipes": "fairylights:moon_light"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

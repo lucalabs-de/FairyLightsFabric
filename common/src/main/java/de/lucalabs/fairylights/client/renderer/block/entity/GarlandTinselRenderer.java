@@ -15,7 +15,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
+import de.lucalabs.fairylights.client.renderer.RenderConstants.BufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -44,7 +44,7 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
             final float delta,
             final PoseStack matrix,
             final int packedLight,
-            final MultiBufferSource source,
+            final BufferSource source,
             final int packedOverlay) {
         super.renderSegment(connection, it, delta, matrix, packedLight, source, packedOverlay);
         final int color = connection.getColor();
@@ -53,8 +53,8 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
         final float b = (color & 0xFF) / 255.0F;
         matrix.pushPose();
         matrix.translate(it.getX(0.0F), it.getY(0.0F), it.getZ(0.0F));
-        matrix.mulPose(Axis.YP.rotation(-it.getYaw()));
-        matrix.mulPose(Axis.ZP.rotation(it.getPitch()));
+        matrix.rotate(Axis.YP.rotation(-it.getYaw()));
+        matrix.rotate(Axis.ZP.rotation(it.getPitch()));
         final float length = it.getLength();
         final int rings = Mth.ceil(length * 64);
         final int hash = connection.getUUID().hashCode();
@@ -67,9 +67,9 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
             final float rotX = RAND.get(31 * (index + 31 * i) + hash) * 22;
             final float rotY = RAND.get(31 * (index + 3 + 31 * i) + hash) * 180;
             final float rotZ = RAND.get(31 * (index + 7 + 31 * i) + hash) * 180;
-            matrix.mulPose(Axis.XP.rotationDegrees(rotZ));
-            matrix.mulPose(Axis.YP.rotationDegrees(rotY));
-            matrix.mulPose(Axis.ZP.rotationDegrees(rotX));
+            matrix.rotate(Axis.XP.rotationDegrees(rotZ));
+            matrix.rotate(Axis.YP.rotationDegrees(rotY));
+            matrix.rotate(Axis.ZP.rotationDegrees(rotX));
             matrix.scale(1.0F, RAND.get(i * 63) * 0.1F + 1.0F, 0.5F);
             this.strip.renderToBuffer(matrix, buf, packedLight, packedOverlay, r, g, b, 1.0F);
             matrix.popPose();
