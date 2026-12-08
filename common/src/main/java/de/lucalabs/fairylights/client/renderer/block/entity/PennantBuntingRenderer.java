@@ -15,7 +15,7 @@ import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
+import de.lucalabs.fairylights.client.renderer.RenderConstants.BufferSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,7 +35,7 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
             final Curve catenary,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final BufferSource source,
             final int packedLight,
             final int packedOverlay) {
 
@@ -66,9 +66,9 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
                 final Vec3 pos = currPennant.getPoint(delta);
                 matrix.pushPose();
                 matrix.translate(pos.x, pos.y, pos.z);
-                matrix.mulPose(Axis.YP.rotation(-currPennant.getYaw(delta)));
-                matrix.mulPose(Axis.ZP.rotation(currPennant.getPitch(delta)));
-                matrix.mulPose(Axis.XP.rotation(currPennant.getRoll(delta)));
+                matrix.rotate(Axis.YP.rotation(-currPennant.getYaw(delta)));
+                matrix.rotate(Axis.ZP.rotation(currPennant.getPitch(delta)));
+                matrix.rotate(Axis.XP.rotation(currPennant.getRoll(delta)));
                 matrix.pushPose();
                 FastenerRenderer.renderBakedModel(model, matrix, buf, r, g, b, packedLight, packedOverlay);
                 matrix.popPose();

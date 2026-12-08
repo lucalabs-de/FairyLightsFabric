@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "fairylights:flower_light"
+        "recipes": "fairylights:flower_light"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

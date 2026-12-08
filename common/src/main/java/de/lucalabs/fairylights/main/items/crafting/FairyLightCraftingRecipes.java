@@ -481,7 +481,7 @@ public final class FairyLightCraftingRecipes {
         return createLight(() -> ORB_LANTERN, () -> FairyLightItems.ORB_LANTERN, b -> b
                 .withShape(" I ", "SDS", " W ")
                 .withIngredient('S', Items.STRING)
-                .withIngredient('W', Items.WHITE_WOOL)
+                .withIngredient('W', Items.WOOL.white())
         );
     }
 
@@ -521,7 +521,7 @@ public final class FairyLightCraftingRecipes {
         return createLight(() -> GHOST_LIGHT, () -> FairyLightItems.GHOST_LIGHT, b -> b
                 .withShape(" I ", "PDP", "IGI")
                 .withIngredient('P', Items.PAPER)
-                .withIngredient('G', Items.WHITE_STAINED_GLASS_PANE)
+                .withIngredient('G', Items.STAINED_GLASS_PANE.white())
         );
     }
 
@@ -547,21 +547,21 @@ public final class FairyLightCraftingRecipes {
         return createLight(() -> SNOWFLAKE_LIGHT, () -> FairyLightItems.SNOWFLAKE_LIGHT, b -> b
                 .withShape(" I ", "SDS", " G ")
                 .withIngredient('S', Items.SNOWBALL)
-                .withIngredient('G', Items.WHITE_STAINED_GLASS_PANE)
+                .withIngredient('G', Items.STAINED_GLASS_PANE.white())
         );
     }
 
     private static GenericRecipe createHeartLight() {
         return createLight(() -> HEART_LIGHT, () -> FairyLightItems.HEART_LIGHT, b -> b
                 .withShape(" I ", "IDI", " G ")
-                .withIngredient('G', Items.RED_STAINED_GLASS_PANE)
+                .withIngredient('G', Items.STAINED_GLASS_PANE.red())
         );
     }
 
     private static GenericRecipe createMoonLight() {
         return createLight(() -> MOON_LIGHT, () -> FairyLightItems.MOON_LIGHT, b -> b
                 .withShape(" I ", "GDG", " C ")
-                .withIngredient('G', Items.WHITE_STAINED_GLASS_PANE)
+                .withIngredient('G', Items.STAINED_GLASS_PANE.white())
                 .withIngredient('C', Items.CLOCK)
         );
     }
@@ -570,7 +570,7 @@ public final class FairyLightCraftingRecipes {
     private static GenericRecipe createStarLight() {
         return createLight(() -> STAR_LIGHT, () -> FairyLightItems.STAR_LIGHT, b -> b
                 .withShape(" I ", "PDP", " G ")
-                .withIngredient('P', Items.WHITE_STAINED_GLASS_PANE)
+                .withIngredient('P', Items.STAINED_GLASS_PANE.white())
                 .withIngredient('G', Items.GOLD_NUGGET)
         );
     }

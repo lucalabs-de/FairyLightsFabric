@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -616,10 +617,8 @@ public final class StyledString implements Comparable<StyledString>, CharSequenc
                 final char ch = Character.toLowerCase(chr);
                 final int colorIndex = "0123456789abcdef".indexOf(ch);
                 if (colorIndex != -1) {
-                    final ChatFormatting color = ChatFormatting.getById(colorIndex);
-                    if (color != null) {
-                        style = style.withColor(color);
-                    }
+                    final ChatFormatting color = ChatFormatting.values()[colorIndex];
+                    style = style.withColor(color);
                 } else if (ch == 'k') {
                     style = style.withObfuscated(true);
                 } else if (ch == 'l') {
@@ -645,8 +644,8 @@ public final class StyledString implements Comparable<StyledString>, CharSequenc
     }
 
     public static int getColor(final ChatFormatting color) {
-        final Integer rgb = color.getColor();
-        Preconditions.checkNotNull(rgb, "Must be a color");
-        return rgb;
+        final TextColor tc = TextColor.fromLegacyFormat(color);
+        Preconditions.checkNotNull(tc, "Must be a color");
+        return tc.getValue();
     }
 }

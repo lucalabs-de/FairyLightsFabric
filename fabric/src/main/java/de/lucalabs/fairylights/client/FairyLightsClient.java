@@ -63,8 +63,8 @@ public class FairyLightsClient implements ClientModInitializer {
 
         FabricModelLoader.register();
         StackTint.register();
-        LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(context -> ClientEventHandler.onLevelRender(
-                context.levelState().cameraRenderState.pos, context.poseStack(), context.bufferSource()));
+        LevelRenderEvents.COLLECT_SUBMITS.register(context -> ClientEventHandler.onLevelRender(
+                context.levelState().cameraRenderState.pos, context.poseStack(), context.submitNodeCollector()));
     }
 
 }

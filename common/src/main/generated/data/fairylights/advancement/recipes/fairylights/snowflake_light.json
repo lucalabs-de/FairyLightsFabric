@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "fairylights:snowflake_light"
+        "recipes": "fairylights:snowflake_light"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -84,11 +84,6 @@ public final class GenericRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean isSpecial() {
-        return this.data().output().isEmpty();
-    }
-
-    @Override
     public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return this.serializer.get();
     }

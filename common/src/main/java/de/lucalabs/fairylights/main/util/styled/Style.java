@@ -1,7 +1,9 @@
 package de.lucalabs.fairylights.main.util.styled;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.TextColor;
 import org.jetbrains.annotations.NotNull;
+import java.util.Locale;
 
 public final class Style implements Comparable<Style> {
     private static final int COLOR_MASK = 0xF;
@@ -37,7 +39,7 @@ public final class Style implements Comparable<Style> {
     }
 
     public ChatFormatting getColor() {
-        return ChatFormatting.getById(this.value & COLOR_MASK);
+        return ChatFormatting.values()[this.value & COLOR_MASK];
     }
 
     public boolean isObfuscated() {
@@ -65,10 +67,10 @@ public final class Style implements Comparable<Style> {
     }
 
     public Style withColor(final ChatFormatting color) {
-        if (!color.isColor()) {
-            throw new IllegalArgumentException("Invalid color formatting: " + color.getName());
+        if (!isColor(color)) {
+            throw new IllegalArgumentException("Invalid color formatting: " + color.name().toLowerCase(Locale.ROOT));
         }
-        return new Style(color.getId() | this.value & FANCY_MASK);
+        return new Style(color.ordinal() | this.value & FANCY_MASK);
     }
 
     public Style withBold(final boolean isBold) {
@@ -92,7 +94,7 @@ public final class Style implements Comparable<Style> {
     }
 
     public Style withStyling(final ChatFormatting formatting, final boolean state) {
-        if (formatting.isColor()) {
+        if (isColor(formatting)) {
             return this.withColor(formatting);
         }
 
@@ -102,7 +104,7 @@ public final class Style implements Comparable<Style> {
             case UNDERLINE -> this.withUnderline(state);
             case ITALIC -> this.withItalic(state);
             case OBFUSCATED -> this.withObfuscated(state);
-            default -> throw new IllegalArgumentException("Invalid fancy formatting: " + formatting.getName());
+            default -> throw new IllegalArgumentException("Invalid fancy formatting: " + formatting.name().toLowerCase(Locale.ROOT));
         };
     }
 
@@ -124,11 +126,15 @@ public final class Style implements Comparable<Style> {
         return this.value - other.value;
     }
 
+    private static boolean isColor(final ChatFormatting formatting) {
+        return TextColor.fromLegacyFormat(formatting) != null;
+    }
+
     private static int pack(final ChatFormatting color, final boolean isBold, final boolean isStrikethrough, final boolean isUnderline, final boolean isItalic, final boolean isObfuscated) {
-        if (!color.isColor()) {
-            throw new IllegalArgumentException("Invalid color formatting: " + color.getName());
+        if (!isColor(color)) {
+            throw new IllegalArgumentException("Invalid color formatting: " + color.name().toLowerCase(Locale.ROOT));
         }
-        int value = color.getId();
+        int value = color.ordinal();
         if (isObfuscated) value |= OBFUSCATED_MASK;
         if (isBold) value |= BOLD_MASK;
         if (isStrikethrough) value |= STRIKETHROUGH_MASK;

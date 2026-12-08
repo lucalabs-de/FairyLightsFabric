@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "fairylights:hanging_lights"
+        "recipes": "fairylights:hanging_lights"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

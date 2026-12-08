@@ -15,7 +15,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
+import de.lucalabs.fairylights.client.renderer.RenderConstants.BufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import java.util.function.Function;
@@ -37,7 +37,7 @@ public abstract class ConnectionRenderer<C extends Connection> {
             final C conn,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final BufferSource source,
             final int packedLight,
             final int packedOverlay) {
 
@@ -57,8 +57,8 @@ public abstract class ConnectionRenderer<C extends Connection> {
             while (it.next()) {
                 matrix.pushPose();
                 matrix.translate(it.getX(0.0F), it.getY(0.0F),  it.getZ(0.0F));
-                matrix.mulPose(Axis.YP.rotation(MathHelper.PI / 2.0F - it.getYaw()));
-                matrix.mulPose(Axis.XP.rotation(-it.getPitch()));
+                matrix.rotate(Axis.YP.rotation(MathHelper.PI / 2.0F - it.getYaw()));
+                matrix.rotate(Axis.XP.rotation(-it.getPitch()));
                 matrix.scale(1.0F + this.wireInflate, 1.0F, it.getLength() * 16.0F);
                 this.model.renderToBuffer(matrix, buf, packedLight, packedOverlay, r, g, b, 1.0F);
                 matrix.popPose();
@@ -77,11 +77,11 @@ public abstract class ConnectionRenderer<C extends Connection> {
             final Curve catenary,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final BufferSource source,
             final int packedLight,
             final int packedOverlay) {}
 
-    protected void renderSegment(final C connection, final Catenary.SegmentView it, final float delta, final PoseStack matrix, final int packedLight, final MultiBufferSource source, final int packedOverlay) {}
+    protected void renderSegment(final C connection, final Catenary.SegmentView it, final float delta, final PoseStack matrix, final int packedLight, final BufferSource source, final int packedOverlay) {}
 
     public static class WireModel extends Model<Void> {
         final ModelPart root;
