@@ -8,6 +8,16 @@ dependencies {
     compileOnly("mezz.jei:jei-${jei_mc_version}-neoforge-api:${jei_version}") { transitive = false }
     if (project.enable_jei.toBoolean()) {
         runtimeOnly("mezz.jei:jei-${jei_mc_version}-neoforge:${jei_version}") { transitive = false }
+        runtimeOnly("net.mezzdev.config:mezz_config-${jei_mc_version}-neoforge:${mezz_config_version}") { transitive = false }
+        runtimeOnly("net.mezzdev.config:mezz_config_gui-${jei_mc_version}-neoforge:${mezz_config_gui_version}") { transitive = false }
+    }
+
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}") { transitive = false }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}") { transitive = false }
+    if (project.enable_rei.toBoolean()) {
+        runtimeOnly("me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}") { transitive = false }
+        runtimeOnly("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
+        runtimeOnly("me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}") { transitive = false }
     }
 }
 
