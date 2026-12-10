@@ -13,10 +13,6 @@ repositories {
         name = 'TerraformersMC'
         url = 'https://maven.terraformersmc.com/releases/'
     }
-    maven {
-        name = 'shedaniel'
-        url = 'https://maven.shedaniel.me/'
-    }
 }
 
 dependencies {
@@ -34,10 +30,18 @@ dependencies {
 
     compileOnly("mezz.jei:jei-${jei_mc_version}-common-api:${jei_version}") { transitive = false }
     compileOnly("mezz.jei:jei-${jei_mc_version}-fabric-api:${jei_version}") { transitive = false }
-    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}") { transitive = false }
-    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}") { transitive = false }
     if (project.enable_jei.toBoolean()) {
         localRuntime("mezz.jei:jei-${jei_mc_version}-fabric:${jei_version}") { transitive = false }
+        localRuntime("net.mezzdev.config:mezz_config-${jei_mc_version}-fabric:${mezz_config_version}") { transitive = false }
+        localRuntime("net.mezzdev.config:mezz_config_gui-${jei_mc_version}-fabric:${mezz_config_gui_version}") { transitive = false }
+    }
+
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}") { transitive = false }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}") { transitive = false }
+    if (project.enable_rei.toBoolean()) {
+        localRuntime("me.shedaniel:RoughlyEnoughItems-fabric:${rei_version}") { transitive = false }
+        localRuntime("dev.architectury:architectury-fabric:${architectury_version}") { transitive = false }
+        localRuntime("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") { transitive = false }
     }
 }
 
