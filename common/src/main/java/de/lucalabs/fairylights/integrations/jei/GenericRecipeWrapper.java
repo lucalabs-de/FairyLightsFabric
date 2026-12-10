@@ -59,6 +59,9 @@ public final class GenericRecipeWrapper implements ICraftingCategoryExtension<Ge
             final List<IRecipeSlotBuilder> slots = craftingGridHelper.createAndSetInputs(builder, VanillaTypes.ITEM_STACK, input.inputs(), layout.getWidth(), layout.getHeight());
             for (int i = 0; i < 9; i++) {
                 final GenericIngredient<?, ?> ingredient = input.ingredients()[i];
+                if (ingredient == null) {
+                    continue;
+                }
                 slots.get(i).addRichTooltipCallback((recipeSlotView, tooltip) -> {
                     if (recipeSlotView.getRole() == RecipeIngredientRole.INPUT) {
                         final List<Component> lines = new ArrayList<>();
