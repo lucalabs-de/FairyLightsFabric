@@ -97,6 +97,10 @@ public final class FairyLightCraftingRecipes {
             "crafting_special_candle_lantern_light",
             () -> lazySerializer(FairyLightCraftingRecipes::createCandleLanternLight));
 
+    public static final RecipeSerializer<GenericRecipe> OIL_LANTERN_LIGHT = register(
+            "crafting_special_oil_lantern_light",
+            () -> lazySerializer(FairyLightCraftingRecipes::createOilLanternLight));
+
     public static final RecipeSerializer<GenericRecipe> JACK_O_LANTERN = register(
             "crafting_special_jack_o_lantern",
             () -> lazySerializer(FairyLightCraftingRecipes::createJackOLantern));
@@ -514,6 +518,14 @@ public final class FairyLightCraftingRecipes {
         return createLight(() -> CANDLE_LANTERN_LIGHT, () -> FairyLightItems.CANDLE_LANTERN_LIGHT, b -> b
                 .withShape(" I ", "GDG", "IGI")
                 .withIngredient('G', Items.GOLD_NUGGET)
+        );
+    }
+
+    private static GenericRecipe createOilLanternLight() {
+        return createLight(() -> OIL_LANTERN_LIGHT, () -> FairyLightItems.OIL_LANTERN_LIGHT, b -> b
+                .withShape(" I ", "SDS", "IGI")
+                .withIngredient('S', Items.STICK)
+                .withIngredient('G', Items.GLASS_PANE)
         );
     }
 

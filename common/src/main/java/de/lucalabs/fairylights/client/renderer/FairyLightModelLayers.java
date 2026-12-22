@@ -14,6 +14,7 @@ public final class FairyLightModelLayers {
     public static final ModelLayerLocation ORB_LANTERN = of("orb_lantern");
     public static final ModelLayerLocation FLOWER_LIGHT = of("flower_light");
     public static final ModelLayerLocation CANDLE_LANTERN_LIGHT = of("color_candle_lantern");
+    public static final ModelLayerLocation OIL_LANTERN_LIGHT = of("color_oil_lantern");
     public static final ModelLayerLocation JACK_O_LANTERN = of("jack_o_lantern");
     public static final ModelLayerLocation SKULL_LIGHT = of("skull_light");
     public static final ModelLayerLocation GHOST_LIGHT = of("ghost_light");

@@ -52,6 +52,7 @@ public final class FairyLightItemGroups {
                         entries.acceptAll(generateCollection(FairyLightItems.ORB_LANTERN));
                         entries.acceptAll(generateCollection(FairyLightItems.FLOWER_LIGHT));
                         entries.acceptAll(generateCollection(FairyLightItems.CANDLE_LANTERN_LIGHT));
+                        entries.acceptAll(generateCollection(FairyLightItems.OIL_LANTERN_LIGHT));
                         entries.acceptAll(generateCollection(FairyLightItems.JACK_O_LANTERN));
                         entries.acceptAll(generateCollection(FairyLightItems.SKULL_LIGHT));
                         entries.acceptAll(generateCollection(FairyLightItems.GHOST_LIGHT));

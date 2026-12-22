@@ -22,6 +22,7 @@ public final class FairyLightBlockEntities {
             FairyLightBlocks.ORB_LANTERN,
             FairyLightBlocks.FLOWER_LIGHT,
             FairyLightBlocks.CANDLE_LANTERN_LIGHT,
+            FairyLightBlocks.OIL_LANTERN_LIGHT,
             FairyLightBlocks.JACK_O_LANTERN,
             FairyLightBlocks.SKULL_LIGHT,
             FairyLightBlocks.GHOST_LIGHT,

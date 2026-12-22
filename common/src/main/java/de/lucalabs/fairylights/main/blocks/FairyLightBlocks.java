@@ -30,6 +30,7 @@ public final class FairyLightBlocks {
     public static final LightBlock ORB_LANTERN = register("orb_lantern", createLight(SimpleLightVariant.ORB_LANTERN));
     public static final LightBlock FLOWER_LIGHT = register("flower_light", createLight(SimpleLightVariant.FLOWER_LIGHT));
     public static final LightBlock CANDLE_LANTERN_LIGHT = register("candle_lantern_light", createLight(SimpleLightVariant.CANDLE_LANTERN_LIGHT));
+    public static final LightBlock OIL_LANTERN_LIGHT = register("oil_lantern_light", createLight(SimpleLightVariant.OIL_LANTERN_LIGHT));
     public static final LightBlock JACK_O_LANTERN = register("jack_o_lantern", createLight(SimpleLightVariant.JACK_O_LANTERN));
     public static final LightBlock SKULL_LIGHT = register("skull_light", createLight(SimpleLightVariant.SKULL_LIGHT));
     public static final LightBlock GHOST_LIGHT = register("ghost_light", createLight(SimpleLightVariant.GHOST_LIGHT));

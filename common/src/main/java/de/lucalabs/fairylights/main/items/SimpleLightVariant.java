@@ -43,6 +43,13 @@ public class SimpleLightVariant<T extends LightBehavior> extends LightVariant<T>
             0.000D,
             SimpleLightVariant::standardBehavior);
 
+    public static final LightVariant<StandardLightBehavior> OIL_LANTERN_LIGHT = new SimpleLightVariant<>(
+            false,
+            1.5F,
+            new AABB(-0.219D, -0.656D, -0.188D, 0.219D, 0.091D, 0.188D),
+            0.000D,
+            SimpleLightVariant::standardBehavior);
+
     public static final LightVariant<StandardLightBehavior> JACK_O_LANTERN = new SimpleLightVariant<>(
             true,
             1.0F,
@@ -155,6 +162,7 @@ public class SimpleLightVariant<T extends LightBehavior> extends LightVariant<T>
         ORB_LANTERN.setLightLevel(12);
         FLOWER_LIGHT.setLightLevel(10);
         CANDLE_LANTERN_LIGHT.setLightLevel(12);
+        OIL_LANTERN_LIGHT.setLightLevel(12);
         JACK_O_LANTERN.setLightLevel(15);
         SKULL_LIGHT.setLightLevel(8);
         GHOST_LIGHT.setLightLevel(10);

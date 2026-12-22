@@ -29,6 +29,7 @@ public final class FairyLightItems {
     public static final LightItem ORB_LANTERN = register("orb_lantern", createColorLight(FairyLightBlocks.ORB_LANTERN));
     public static final LightItem FLOWER_LIGHT = register("flower_light", createColorLight(FairyLightBlocks.FLOWER_LIGHT));
     public static final LightItem CANDLE_LANTERN_LIGHT = register("candle_lantern_light", createColorLight(FairyLightBlocks.CANDLE_LANTERN_LIGHT));
+    public static final LightItem OIL_LANTERN_LIGHT = register("oil_lantern_light", createColorLight(FairyLightBlocks.OIL_LANTERN_LIGHT));
     public static final LightItem JACK_O_LANTERN = register("jack_o_lantern", createColorLight(FairyLightBlocks.JACK_O_LANTERN));
     public static final LightItem SKULL_LIGHT = register("skull_light", createColorLight(FairyLightBlocks.SKULL_LIGHT));
     public static final LightItem GHOST_LIGHT = register("ghost_light", createColorLight(FairyLightBlocks.GHOST_LIGHT));

@@ -45,6 +45,9 @@ public class LightRenderer {
                         SimpleLightVariant.CANDLE_LANTERN_LIGHT,
                         LightModelProvider.of(new ColorCandleLanternModel(baker.apply(FairyLightModelLayers.CANDLE_LANTERN_LIGHT))))
                 .put(
+                        SimpleLightVariant.OIL_LANTERN_LIGHT,
+                        LightModelProvider.of(new ColorOilLanternModel(baker.apply(FairyLightModelLayers.OIL_LANTERN_LIGHT))))
+                .put(
                         SimpleLightVariant.JACK_O_LANTERN,
                         LightModelProvider.of(new JackOLanternLightModel(baker.apply(FairyLightModelLayers.JACK_O_LANTERN))))
                 .put(

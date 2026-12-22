@@ -143,6 +143,8 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
                     .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "flower_light"));
             this.lightRecipe(FairyLightCraftingRecipes.CANDLE_LANTERN_LIGHT)
                     .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "candle_lantern_light"));
+            this.lightRecipe(FairyLightCraftingRecipes.OIL_LANTERN_LIGHT)
+                    .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "oil_lantern_light"));
             this.lightRecipe(FairyLightCraftingRecipes.JACK_O_LANTERN)
                     .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "jack_o_lantern"));
             this.lightRecipe(FairyLightCraftingRecipes.SKULL_LIGHT)

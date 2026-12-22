@@ -72,6 +72,7 @@ public final class FairyLightsClient {
         event.registerLayerDefinition(FairyLightModelLayers.ORB_LANTERN, OrbLanternModel::createLayer);
         event.registerLayerDefinition(FairyLightModelLayers.FLOWER_LIGHT, FlowerLightModel::createLayer);
         event.registerLayerDefinition(FairyLightModelLayers.CANDLE_LANTERN_LIGHT, ColorCandleLanternModel::createLayer);
+        event.registerLayerDefinition(FairyLightModelLayers.OIL_LANTERN_LIGHT, ColorOilLanternModel::createLayer);
         event.registerLayerDefinition(FairyLightModelLayers.JACK_O_LANTERN, JackOLanternLightModel::createLayer);
         event.registerLayerDefinition(FairyLightModelLayers.SKULL_LIGHT, SkullLightModel::createLayer);
         event.registerLayerDefinition(FairyLightModelLayers.GHOST_LIGHT, GhostLightModel::createLayer);
