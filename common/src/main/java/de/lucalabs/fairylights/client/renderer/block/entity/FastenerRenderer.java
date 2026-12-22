@@ -17,6 +17,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import de.lucalabs.fairylights.client.renderer.RenderConstants.BufferSource;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class FastenerRenderer {
     private final HangingLightsRenderer hangingLights;
     private final PennantBuntingRenderer pennants;
+    private final LetterBuntingRenderer letters;
     private final GarlandVineRenderer garland;
     private final GarlandTinselRenderer tinsel;
     private final BowModel bow;
@@ -33,6 +35,7 @@ public class FastenerRenderer {
     public FastenerRenderer(final Function<ModelLayerLocation, ModelPart> baker) {
         this.hangingLights = new HangingLightsRenderer(baker);
         this.pennants = new PennantBuntingRenderer(baker);
+        this.letters = new LetterBuntingRenderer(baker);
         this.garland = new GarlandVineRenderer(baker);
         this.tinsel = new GarlandTinselRenderer(baker);
         this.bow = new BowModel(baker.apply(FairyLightModelLayers.BOW));
@@ -53,6 +56,15 @@ public class FastenerRenderer {
             }
             if (renderBow && conn instanceof GarlandVineConnection && this.renderBow(fastener, matrix, source, packedLight, packedOverlay)) {
                 renderBow = false;
+            }
+        }
+    }
+
+    /** Texts are drawn by the game itself, next to the shapes that {@link #render} draws. */
+    public void submitTexts(final Fastener<?> fastener, final float delta, final PoseStack matrix, final SubmitNodeCollector collector, final int packedLight) {
+        for (final Connection conn : fastener.getAllConnections()) {
+            if (conn.getFastener() == fastener && conn instanceof final PennantBuntingConnection pennant) {
+                this.pennants.submitText(pennant, delta, matrix, collector, packedLight);
             }
         }
     }
@@ -125,6 +137,8 @@ public class FastenerRenderer {
             this.hangingLights.render((HangingLightsConnection) conn, delta, matrix, source, packedLight, packedOverlay);
         } else if (conn instanceof PennantBuntingConnection) {
             this.pennants.render((PennantBuntingConnection) conn, delta, matrix, source, packedLight, packedOverlay);
+        } else if (conn instanceof LetterBuntingConnection) {
+            this.letters.render((LetterBuntingConnection) conn, delta, matrix, source, packedLight, packedOverlay);
         } else if (conn instanceof GarlandTinselConnection) {
             this.tinsel.render((GarlandTinselConnection) conn, delta, matrix, source, packedLight, packedOverlay);
         } else if (conn instanceof GarlandVineConnection) {

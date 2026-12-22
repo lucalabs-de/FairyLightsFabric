@@ -12,6 +12,8 @@ import de.lucalabs.fairylights.main.util.StackData;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.multiplayer.ClientLevel;
+import de.lucalabs.fairylights.main.util.styled.StyledString;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
@@ -72,6 +74,12 @@ public record StackTint(Kind kind, int index) implements ItemTintSource {
                 return light.isEmpty() ? HANGING_PATTERN_FALLBACK : animatedColor(light);
             }
         },
+        TEXT("text") {
+            @Override
+            int color(final ItemStack stack, final int index) {
+                return textColor(StyledString.deserialize(StackData.getOrEmpty(stack).getCompoundOrEmpty("text")), index);
+            }
+        },
         BUNTING_PATTERN("bunting_pattern") {
             @Override
             int color(final ItemStack stack, final int index) {
@@ -93,6 +101,23 @@ public record StackTint(Kind kind, int index) implements ItemTintSource {
         @Override
         public String getSerializedName() {
             return this.name;
+        }
+
+        /** The color of the n-th run of letters that share a color, starting over behind the last letter. */
+        private static int textColor(final StyledString text, final int index) {
+            if (text.isEmpty()) {
+                return WHITE;
+            }
+            int runs = index % text.length();
+            ChatFormatting color = text.styleAt(0).getColor();
+            for (int i = 1; i < text.length() && runs > 0; i++) {
+                final ChatFormatting next = text.styleAt(i).getColor();
+                if (next != color) {
+                    runs--;
+                }
+                color = next;
+            }
+            return StyledString.getColor(color);
         }
 
         private static int animatedColor(final ItemStack stack) {

@@ -58,6 +58,7 @@ public class FastenerBlockEntityRenderer implements BlockEntityRenderer<Fastener
         matrix.translate(state.offset.x, state.offset.y, state.offset.z);
         RenderConstants.submit(collector, matrix, (local, source) ->
                 this.renderer.render(state.fastener, state.delta, local, source, state.lightCoords, OverlayTexture.NO_OVERLAY));
+        this.renderer.submitTexts(state.fastener, state.delta, matrix, collector, state.lightCoords);
         matrix.popPose();
     }
 

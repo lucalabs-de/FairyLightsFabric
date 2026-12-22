@@ -3,13 +3,16 @@ package de.lucalabs.fairylights.platform;
 import de.lucalabs.fairylights.platform.services.IPlatformHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 
@@ -50,6 +53,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(final BiFunction<BlockPos, BlockState, T> factory, final Block... blocks) {
         return new BlockEntityType<>(factory::apply, blocks);
+    }
+
+    @Override
+    public void sendToPlayer(final ServerPlayer player, final CustomPacketPayload payload) {
+        PacketDistributor.sendToPlayer(player, payload);
     }
 
     public static void registerCreatedRegistries(final NewRegistryEvent event) {

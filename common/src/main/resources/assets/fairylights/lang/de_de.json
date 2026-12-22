@@ -83,5 +83,19 @@
     "commands.jingler.device.vendor": "Hersteller: %1$s",
     "commands.jingler.device.description": "Beschreibung: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Es werde Licht",
-    "tutorial.fairylights.craft_hanging_lights.description": "Stelle eine Lichterkette her. Das Rezeptbuch hilft dir"
+    "tutorial.fairylights.craft_hanging_lights.description": "Stelle eine Lichterkette her. Das Rezeptbuch hilft dir",
+    "item.fairylights.letter_bunting": "Buchstabengirlande",
+    "block.fairylights.fairy_light": "Feenlicht",
+    "block.fairylights.paper_lantern": "Papierlaterne",
+    "block.fairylights.orb_lantern": "Ballonlaterne",
+    "block.fairylights.flower_light": "Blumenlicht",
+    "block.fairylights.oil_lantern": "Öllaterne",
+    "block.fairylights.jack_o_lantern": "Kürbislaterne",
+    "block.fairylights.skull_light": "Schädellicht",
+    "block.fairylights.ghost_light": "Geisterlicht",
+    "block.fairylights.spider_light": "Spinnenlicht",
+    "block.fairylights.witch_light": "Hexenlicht",
+    "block.fairylights.snowflake_light": "Schneeflockenlicht",
+    "block.fairylights.icicle_lights": "Eiswürfellicht",
+    "block.fairylights.meteor_light": "Meteorlicht"
 }

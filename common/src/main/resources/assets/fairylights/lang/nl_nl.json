@@ -83,5 +83,19 @@
     "commands.jingler.device.vendor": "Fabrikant: %1$s",
     "commands.jingler.device.description": "Beschrijving: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Maak het gezellig",
-    "tutorial.fairylights.craft_hanging_lights.description": "Maak een lichtsnoer. Het receptenboek kan helpen"
+    "tutorial.fairylights.craft_hanging_lights.description": "Maak een lichtsnoer. Het receptenboek kan helpen",
+    "item.fairylights.letter_bunting": "Letterslinger",
+    "block.fairylights.fairy_light": "Kerstverlichting",
+    "block.fairylights.paper_lantern": "Papieren lantaarn",
+    "block.fairylights.orb_lantern": "Bolvormige lantaarn",
+    "block.fairylights.flower_light": "Bloemenlampje",
+    "block.fairylights.oil_lantern": "Olielantaarn",
+    "block.fairylights.jack_o_lantern": "Jack-o'-lantern",
+    "block.fairylights.skull_light": "Schedellampje",
+    "block.fairylights.ghost_light": "Ghostlampje",
+    "block.fairylights.spider_light": "Spinnenlampje",
+    "block.fairylights.witch_light": "Heksenlampje",
+    "block.fairylights.snowflake_light": "Sneeuwvloklampje",
+    "block.fairylights.icicle_lights": "IJspegelverlichting",
+    "block.fairylights.meteor_light": "Meteor regen licht"
 }

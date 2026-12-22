@@ -84,6 +84,18 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
                     .unlockedBy("has_vine", has(Items.VINE))
                     .save(this.output);
 
+            this.shaped(RecipeCategory.DECORATIONS, FairyLightItems.LETTER_BUNTING)
+                    .pattern("I-I")
+                    .pattern("PBF")
+                    .define('I', Items.IRON_NUGGET)
+                    .define('-', Items.STRING)
+                    .define('P', Items.PAPER)
+                    .define('B', Items.INK_SAC)
+                    .define('F', Items.FEATHER)
+                    .unlockedBy("has_iron", has(Items.IRON_NUGGET))
+                    .unlockedBy("has_string", has(Items.STRING))
+                    .save(this.output);
+
             GenericRecipeBuilder.customRecipe(FairyLightCraftingRecipes.HANGING_LIGHTS)
                     .unlockedBy("has_lights", has(Tags.LIGHTS))
                     .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "hanging_lights"));
@@ -111,6 +123,12 @@ public final class FairyLightRecipeProvider extends FabricRecipeProvider {
 
             this.pennantRecipe(FairyLightCraftingRecipes.TRIANGLE_PENNANT)
                     .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "triangle_pennant"));
+
+            this.pennantRecipe(FairyLightCraftingRecipes.SPEARHEAD_PENNANT)
+                    .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "spearhead_pennant"));
+
+            this.pennantRecipe(FairyLightCraftingRecipes.SWALLOWTAIL_PENNANT)
+                    .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "swallowtail_pennant"));
 
             this.pennantRecipe(FairyLightCraftingRecipes.SQUARE_PENNANT)
                     .build(this.output, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "square_pennant"));

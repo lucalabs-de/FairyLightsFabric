@@ -65,6 +65,7 @@ public final class FairyLightsClient {
         event.registerLayerDefinition(FairyLightModelLayers.TINSEL_WIRE, GarlandTinselRenderer::wireLayer);
         event.registerLayerDefinition(FairyLightModelLayers.VINE_WIRE, GarlandVineRenderer::wireLayer);
         event.registerLayerDefinition(FairyLightModelLayers.PENNANT_WIRE, PennantBuntingRenderer::wireLayer);
+        event.registerLayerDefinition(FairyLightModelLayers.LETTER_WIRE, LetterBuntingRenderer::wireLayer);
         event.registerLayerDefinition(FairyLightModelLayers.LIGHTS_WIRE, HangingLightsRenderer::wireLayer);
     }
 

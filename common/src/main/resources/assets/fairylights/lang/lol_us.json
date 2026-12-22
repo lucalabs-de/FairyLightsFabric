@@ -83,5 +83,19 @@
     "commands.jingler.device.vendor": "Vendor: %1$s",
     "commands.jingler.device.description": "Description: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Light it up",
-    "tutorial.fairylights.craft_hanging_lights.description": "Craft hangin lightz. Recipe book can help"
+    "tutorial.fairylights.craft_hanging_lights.description": "Craft hangin lightz. Recipe book can help",
+    "item.fairylights.letter_bunting": "Lettr Toyz",
+    "block.fairylights.fairy_light": "Faiwee Lite",
+    "block.fairylights.paper_lantern": "Papr Lantrn",
+    "block.fairylights.orb_lantern": "Orb Lantrn",
+    "block.fairylights.flower_light": "Flowr Lite",
+    "block.fairylights.oil_lantern": "Oily Lantrn",
+    "block.fairylights.jack_o_lantern": "Jack o'Litez",
+    "block.fairylights.skull_light": "Skull Lite",
+    "block.fairylights.ghost_light": "Ghostlee Lite",
+    "block.fairylights.spider_light": "Gud Eatz Lite",
+    "block.fairylights.witch_light": "Scarwee Lite",
+    "block.fairylights.snowflake_light": "Verwee Cold Lite",
+    "block.fairylights.icicle_lights": "Fragl Litez",
+    "block.fairylights.meteor_light": "Fallin Lite"
 }

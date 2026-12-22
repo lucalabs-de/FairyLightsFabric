@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "-": "minecraft:string",
+    "B": "minecraft:ink_sac",
+    "F": "minecraft:feather",
+    "I": "minecraft:iron_nugget",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "I-I",
+    "PBF"
+  ],
+  "result": {
+    "id": "fairylights:letter_bunting"
+  }
+}

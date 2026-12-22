@@ -49,6 +49,14 @@ fabricApi {
         // common already ships them, see common/build.gradle
         addToResources = false
     }
+    // gradlew :fabric:runClientGameTest plays the mod in a real client
+    configureTests {
+        createSourceSet = true
+        modId = "fairylights-test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
 }
 
 loom {

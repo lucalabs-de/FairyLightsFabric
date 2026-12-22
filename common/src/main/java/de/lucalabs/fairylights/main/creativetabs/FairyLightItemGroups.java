@@ -36,11 +36,15 @@ public final class FairyLightItemGroups {
                             entries.accept(FairyLightCraftingRecipes.makePennant(stack, color));
                         }
 
+                        entries.accept(new ItemStack(FairyLightItems.LETTER_BUNTING));
+
                         entries.accept(new ItemStack(FairyLightItems.GARLAND));
 
                         entries.acceptAll(generateCollection(FairyLightItems.TINSEL));
 
                         entries.acceptAll(generateCollection(FairyLightItems.TRIANGLE_PENNANT));
+                        entries.acceptAll(generateCollection(FairyLightItems.SPEARHEAD_PENNANT));
+                        entries.acceptAll(generateCollection(FairyLightItems.SWALLOWTAIL_PENNANT));
                         entries.acceptAll(generateCollection(FairyLightItems.SQUARE_PENNANT));
 
                         entries.acceptAll(generateCollection(FairyLightItems.FAIRY_LIGHT));

@@ -1,6 +1,9 @@
 package de.lucalabs.fairylights.main.net;
 
 import de.lucalabs.fairylights.Constants;
+import de.lucalabs.fairylights.client.gui.LetteredConnectionEditor;
+import de.lucalabs.fairylights.main.net.clientbound.OpenEditLetteredConnectionScreenMessage;
+import de.lucalabs.fairylights.main.net.serverbound.EditLetteredConnectionMessage;
 import de.lucalabs.fairylights.main.net.serverbound.InteractionConnectionMessage;
 import de.lucalabs.fairylights.platform.Services;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +28,14 @@ public final class NeoForgeNetworking {
                 InteractionConnectionMessage.TYPE,
                 InteractionConnectionMessage.CODEC,
                 NeoForgeNetworking::handleInteraction);
+        registrar.playToServer(
+                EditLetteredConnectionMessage.TYPE,
+                EditLetteredConnectionMessage.CODEC,
+                NeoForgeNetworking::handleEdit);
+        registrar.playToClient(
+                OpenEditLetteredConnectionScreenMessage.TYPE,
+                OpenEditLetteredConnectionScreenMessage.CODEC,
+                (message, context) -> LetteredConnectionEditor.open(message));
         registrar.playToClient(
                 FastenerSyncPayload.TYPE,
                 FastenerSyncPayload.CODEC,
@@ -34,6 +45,12 @@ public final class NeoForgeNetworking {
     private static void handleInteraction(final InteractionConnectionMessage message, final IPayloadContext context) {
         if (context.player() instanceof final ServerPlayer player) {
             InteractionConnectionMessage.apply(message, player);
+        }
+    }
+
+    private static void handleEdit(final EditLetteredConnectionMessage message, final IPayloadContext context) {
+        if (context.player() instanceof final ServerPlayer player) {
+            EditLetteredConnectionMessage.apply(message, player);
         }
     }
 

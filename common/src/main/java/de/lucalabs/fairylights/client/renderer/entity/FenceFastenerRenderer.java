@@ -58,6 +58,9 @@ public final class FenceFastenerRenderer extends EntityRenderer<FenceFastenerEnt
                 this.renderer.render(state.fastener, state.delta, local, source, state.lightCoords, OverlayTexture.NO_OVERLAY);
             }
         });
+        if (state.fastener != null) {
+            this.renderer.submitTexts(state.fastener, state.delta, matrix, collector, state.lightCoords);
+        }
         super.submit(state, matrix, collector, camera);
     }
 

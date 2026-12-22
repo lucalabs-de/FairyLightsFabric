@@ -83,5 +83,19 @@
     "commands.jingler.device.vendor": "Vendor: %1$s",
     "commands.jingler.device.description": "Description: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Light it up, arr",
-    "tutorial.fairylights.craft_hanging_lights.description": "Craft hangin' lanterns. The recipe book can help"
+    "tutorial.fairylights.craft_hanging_lights.description": "Craft hangin' lanterns. The recipe book can help",
+    "item.fairylights.letter_bunting": "Hangin' Letters",
+    "block.fairylights.fairy_light": "Small Lantern",
+    "block.fairylights.paper_lantern": "Lantern o' Paper",
+    "block.fairylights.orb_lantern": "Orb Lantern",
+    "block.fairylights.flower_light": "Lantern o' Flowers",
+    "block.fairylights.oil_lantern": "Oil Lantern",
+    "block.fairylights.jack_o_lantern": "Jack o'Lantern",
+    "block.fairylights.skull_light": "Flamin' Skull",
+    "block.fairylights.ghost_light": "Lantern o' Dead Man's Spirit",
+    "block.fairylights.spider_light": "Lantern o' Spider",
+    "block.fairylights.witch_light": "Lantern o' Wizard",
+    "block.fairylights.snowflake_light": "Lantern o' Snowflake",
+    "block.fairylights.icicle_lights": "Lantern o' Frozen Ice",
+    "block.fairylights.meteor_light": "Lantern o' Meteor"
 }

@@ -56,6 +56,8 @@ public class FairyLightJeiPlugin implements IModPlugin {
     public void registerItemSubtypes(final ISubtypeRegistration registry) {
         final ColorSubtypeInterpreter interpreter = new ColorSubtypeInterpreter();
         registry.registerSubtypeInterpreter(FairyLightItems.TRIANGLE_PENNANT, interpreter);
+        registry.registerSubtypeInterpreter(FairyLightItems.SPEARHEAD_PENNANT, interpreter);
+        registry.registerSubtypeInterpreter(FairyLightItems.SWALLOWTAIL_PENNANT, interpreter);
         registry.registerSubtypeInterpreter(FairyLightItems.SQUARE_PENNANT, interpreter);
         FairyLightItems.lights().forEach(i -> registry.registerSubtypeInterpreter(i, interpreter));
     }

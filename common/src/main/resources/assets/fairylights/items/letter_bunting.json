@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fairylights:item/letter_bunting",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "text"
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "text",
+        "index": 1
+      },
+      {
+        "type": "fairylights:stack",
+        "kind": "text",
+        "index": 2
+      }
+    ]
+  }
+}

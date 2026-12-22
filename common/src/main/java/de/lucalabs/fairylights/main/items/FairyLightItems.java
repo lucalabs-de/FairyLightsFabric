@@ -19,6 +19,8 @@ public final class FairyLightItems {
     public static final ConnectionItem HANGING_LIGHTS = register("hanging_lights", HangingLightsConnectionItem::new);
     public static final ConnectionItem PENNANT_BUNTING = register("pennant_bunting", PennantBuntingConnectionItem::new);
 
+    public static final ConnectionItem LETTER_BUNTING = register("letter_bunting", LetterBuntingConnectionItem::new);
+
     public static final ConnectionItem TINSEL = register("tinsel", TinselConnectionItem::new);
     public static final ConnectionItem GARLAND = register("garland", GarlandConnectionItem::new);
 
@@ -44,6 +46,9 @@ public final class FairyLightItems {
 
     public static final Item TRIANGLE_PENNANT = register("triangle_pennant", PennantItem::new);
     public static final Item SQUARE_PENNANT = register("square_pennant", PennantItem::new);
+
+    public static final Item SPEARHEAD_PENNANT = register("spearhead_pennant", PennantItem::new);
+    public static final Item SWALLOWTAIL_PENNANT = register("swallowtail_pennant", PennantItem::new);
 
     private FairyLightItems() {
     }

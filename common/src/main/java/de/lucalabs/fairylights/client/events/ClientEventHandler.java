@@ -11,6 +11,7 @@ import de.lucalabs.fairylights.main.connection.PlayerAction;
 import de.lucalabs.fairylights.main.entity.FenceFastenerEntity;
 import de.lucalabs.fairylights.main.fastener.Fastener;
 import de.lucalabs.fairylights.main.fastener.FastenerType;
+import de.lucalabs.fairylights.client.gui.LetteredConnectionEditor;
 import de.lucalabs.fairylights.main.net.serverbound.InteractionConnectionMessage;
 import de.lucalabs.fairylights.client.renderer.RenderConstants;
 import de.lucalabs.fairylights.main.util.Curve;
@@ -56,6 +57,7 @@ public final class ClientEventHandler {
      * Called by the loader after translucent level geometry has been rendered.
      */
     public static void onLevelRender(final Vec3 cameraPos, final PoseStack matrix, final SubmitNodeCollector collector) {
+        LetteredConnectionEditor.openPending();
         if (Minecraft.getInstance().hitResult instanceof final EntityHitResult hit) {
             onDrawEntityHighlight(hit.getEntity(), cameraPos, matrix, collector);
         }
@@ -349,6 +351,9 @@ public final class ClientEventHandler {
         }
 
         private void processAction(final PlayerAction action) {
+            if (LetteredConnectionEditor.handles(this.result.connection, action)) {
+                return;
+            }
             Services.Client.NETWORKING.send(InteractionConnectionMessage.create(this.result.connection, action, this.result.intersection));
         }
 

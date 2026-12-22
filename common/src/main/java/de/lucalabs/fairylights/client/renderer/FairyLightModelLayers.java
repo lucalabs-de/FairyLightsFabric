@@ -32,6 +32,7 @@ public final class FairyLightModelLayers {
     public static final ModelLayerLocation CANDLE_LANTERN = of("candle_lantern");
     public static final ModelLayerLocation INCANDESCENT_LIGHT = of("incandescent_light");
     public static final ModelLayerLocation PENNANT_WIRE = of("pennant_wire");
+    public static final ModelLayerLocation LETTER_WIRE = of("letter_wire");
     public static final ModelLayerLocation LIGHTS_WIRE = of("lights_wire");
     public static final ModelLayerLocation TINSEL_WIRE = of("tinsel_wire");
     public static final ModelLayerLocation VINE_WIRE = of("vine_wire");

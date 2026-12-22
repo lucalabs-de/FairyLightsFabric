@@ -83,5 +83,19 @@
     "commands.jingler.device.vendor": "Fabricante: %1$s",
     "commands.jingler.device.description": "Descripción: %1$s",
     "tutorial.fairylights.craft_hanging_lights.title": "Ilumina el ambiente",
-    "tutorial.fairylights.craft_hanging_lights.description": "Fabrica luces colgantes. El libro de recetas puede ayudarte"
+    "tutorial.fairylights.craft_hanging_lights.description": "Fabrica luces colgantes. El libro de recetas puede ayudarte",
+    "item.fairylights.letter_bunting": "Guirnalda de Letras",
+    "block.fairylights.fairy_light": "Pequeña Lámpara",
+    "block.fairylights.paper_lantern": "Lámpara de Papel",
+    "block.fairylights.orb_lantern": "Lámpara Redonda de Papel",
+    "block.fairylights.flower_light": "Lámpara de Flor",
+    "block.fairylights.oil_lantern": "Lámpara de Queroseno",
+    "block.fairylights.jack_o_lantern": "Calabaza",
+    "block.fairylights.skull_light": "Lámpara de Cráneo",
+    "block.fairylights.ghost_light": "Lámpara de Fantasma",
+    "block.fairylights.spider_light": "Lámpara en Forma de Araña",
+    "block.fairylights.witch_light": "Lámpara de Bruja",
+    "block.fairylights.snowflake_light": "Lámpara de Copo de Nieve",
+    "block.fairylights.icicle_lights": "Lámpara Bar de Hielo",
+    "block.fairylights.meteor_light": "Luces Lluvia de Meteoros"
 }

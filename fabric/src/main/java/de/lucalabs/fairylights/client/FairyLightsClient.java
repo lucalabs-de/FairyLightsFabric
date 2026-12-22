@@ -10,6 +10,10 @@ import de.lucalabs.fairylights.client.renderer.FairyLightModelLayers;
 import de.lucalabs.fairylights.client.renderer.block.entity.*;
 import de.lucalabs.fairylights.client.renderer.entity.FenceFastenerRenderer;
 import de.lucalabs.fairylights.client.events.ClientEventHandler;
+import de.lucalabs.fairylights.client.gui.LetteredConnectionEditor;
+import de.lucalabs.fairylights.client.renderer.block.entity.LetterBuntingRenderer;
+import de.lucalabs.fairylights.main.net.clientbound.OpenEditLetteredConnectionScreenMessage;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -59,7 +63,11 @@ public class FairyLightsClient implements ClientModInitializer {
         ModelLayerRegistry.registerModelLayer(FairyLightModelLayers.TINSEL_WIRE, GarlandTinselRenderer::wireLayer);
         ModelLayerRegistry.registerModelLayer(FairyLightModelLayers.VINE_WIRE, GarlandVineRenderer::wireLayer);
         ModelLayerRegistry.registerModelLayer(FairyLightModelLayers.PENNANT_WIRE, PennantBuntingRenderer::wireLayer);
+        ModelLayerRegistry.registerModelLayer(FairyLightModelLayers.LETTER_WIRE, LetterBuntingRenderer::wireLayer);
         ModelLayerRegistry.registerModelLayer(FairyLightModelLayers.LIGHTS_WIRE, HangingLightsRenderer::wireLayer);
+
+        ClientPlayNetworking.registerGlobalReceiver(OpenEditLetteredConnectionScreenMessage.TYPE,
+                (message, context) -> LetteredConnectionEditor.open(message));
 
         FabricModelLoader.register();
         StackTint.register();

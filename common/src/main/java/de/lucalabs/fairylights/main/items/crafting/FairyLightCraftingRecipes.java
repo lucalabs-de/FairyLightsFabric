@@ -65,6 +65,14 @@ public final class FairyLightCraftingRecipes {
             "crafting_special_triangle_pennant",
             () -> lazySerializer(FairyLightCraftingRecipes::createTrianglePennant));
 
+    public static final RecipeSerializer<GenericRecipe> SPEARHEAD_PENNANT = register(
+            "crafting_special_spearhead_pennant",
+            () -> lazySerializer(FairyLightCraftingRecipes::createSpearheadPennant));
+
+    public static final RecipeSerializer<GenericRecipe> SWALLOWTAIL_PENNANT = register(
+            "crafting_special_swallowtail_pennant",
+            () -> lazySerializer(FairyLightCraftingRecipes::createSwallowtailPennant));
+
     public static final RecipeSerializer<GenericRecipe> SQUARE_PENNANT = register(
             "crafting_special_square_pennant",
             () -> lazySerializer(FairyLightCraftingRecipes::createSquarePennant));
@@ -457,6 +465,14 @@ public final class FairyLightCraftingRecipes {
 
     private static GenericRecipe createTrianglePennant() {
         return createPennant(() -> TRIANGLE_PENNANT, FairyLightItems.TRIANGLE_PENNANT, " P ");
+    }
+
+    private static GenericRecipe createSpearheadPennant() {
+        return createPennant(() -> SPEARHEAD_PENNANT, FairyLightItems.SPEARHEAD_PENNANT, " PP");
+    }
+
+    private static GenericRecipe createSwallowtailPennant() {
+        return createPennant(() -> SWALLOWTAIL_PENNANT, FairyLightItems.SWALLOWTAIL_PENNANT, "P P");
     }
 
     private static GenericRecipe createSquarePennant() {

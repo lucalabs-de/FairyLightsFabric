@@ -83,5 +83,19 @@
     "commands.jingler.device.vendor": "%1$s :ɹopuǝΛ",
     "commands.jingler.device.description": "%1$s :uoᴉʇdᴉɹɔsǝp",
     "tutorial.fairylights.craft_hanging_lights.title": "dn ʇᴉ ʇɥƃᴉ˥",
-    "tutorial.fairylights.craft_hanging_lights.description": "dlǝɥ uɐɔ ʞooq ǝdᴉɔǝɹ ǝɥ┴ ˙sʇɥƃᴉl ƃuᴉƃuɐɥ ʇɟɐɹƆ"
+    "tutorial.fairylights.craft_hanging_lights.description": "dlǝɥ uɐɔ ʞooq ǝdᴉɔǝɹ ǝɥ┴ ˙sʇɥƃᴉl ƃuᴉƃuɐɥ ʇɟɐɹƆ",
+    "item.fairylights.letter_bunting": "ᵷuᴉʇunq ɹǝʇʇǝ˥",
+    "block.fairylights.fairy_light": "ʇɥᵷᴉ˥ ʎɹᴉɐℲ",
+    "block.fairylights.paper_lantern": "uɹǝʇuɐ˥ ɹǝdɐԀ",
+    "block.fairylights.orb_lantern": "uɹǝʇuɐ˥ qɹO",
+    "block.fairylights.flower_light": "ʇɥᵷᴉ˥ ɹǝʍolℲ",
+    "block.fairylights.oil_lantern": "uɹǝʇuɐ˥ lᴉO",
+    "block.fairylights.jack_o_lantern": "uɹǝʇuɐ˥,o ʞɔɐſ",
+    "block.fairylights.skull_light": "ʇɥᵷᴉ˥ llnʞS",
+    "block.fairylights.ghost_light": "ʇɥᵷᴉ˥ ʇsoɥפ",
+    "block.fairylights.spider_light": "ʇɥᵷᴉ˥ ɹǝpᴉdS",
+    "block.fairylights.witch_light": "ʇɥᵷᴉ˥ ɥɔʇᴉM",
+    "block.fairylights.snowflake_light": "ʇɥᵷᴉ˥ ǝʞɐlɟʍouS",
+    "block.fairylights.icicle_lights": "sʇɥᵷᴉ˥ ǝlɔᴉɔI",
+    "block.fairylights.meteor_light": "ʇɥᵷᴉ˥ ɹoǝʇǝW"
 }

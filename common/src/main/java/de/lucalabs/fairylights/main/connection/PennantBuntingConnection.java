@@ -8,6 +8,7 @@ import de.lucalabs.fairylights.main.items.DyeableItem;
 import de.lucalabs.fairylights.main.sounds.FairyLightSounds;
 import de.lucalabs.fairylights.main.util.ItemHelper;
 import de.lucalabs.fairylights.main.util.Tags;
+import de.lucalabs.fairylights.main.util.styled.StyledString;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -21,8 +22,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public final class PennantBuntingConnection extends HangingFeatureConnection<Pennant> {
+public final class PennantBuntingConnection extends HangingFeatureConnection<Pennant> implements Lettered {
     private List<ItemStack> pattern;
+
+    private StyledString text;
 
     public PennantBuntingConnection(
             final ConnectionType<? extends PennantBuntingConnection> type,
@@ -32,6 +35,7 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
 
         super(type, world, fastener, uuid);
         this.pattern = new ArrayList<>();
+        this.text = new StyledString();
     }
 
     @Override
@@ -101,6 +105,22 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
     }
 
     @Override
+    public boolean isSupportedText(final StyledString text) {
+        return text.length() <= this.features.length && Lettered.super.isSupportedText(text);
+    }
+
+    @Override
+    public void setText(final StyledString text) {
+        this.text = text;
+        this.computeCatenary();
+    }
+
+    @Override
+    public StyledString getText() {
+        return this.text;
+    }
+
+    @Override
     public CompoundTag serializeLogic() {
         final CompoundTag compound = super.serializeLogic();
         final ListTag patternList = new ListTag();
@@ -108,6 +128,7 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
             patternList.add(StackData.writeStack(entry));
         }
         compound.put("pattern", patternList);
+        compound.put("text", StyledString.serialize(this.text));
         return compound;
     }
 
@@ -119,5 +140,6 @@ public final class PennantBuntingConnection extends HangingFeatureConnection<Pen
         for (int i = 0; i < patternList.size(); i++) {
             this.pattern.add(StackData.readStack(patternList.get(i)));
         }
+        this.text = StyledString.deserialize(compound.getCompoundOrEmpty("text"));
     }
 }

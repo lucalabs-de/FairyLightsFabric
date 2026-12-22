@@ -25,6 +25,10 @@ public final class ConnectionTypes {
             () -> ConnectionType.Builder.create(GarlandVineConnection::new).item(() -> FairyLightItems.GARLAND).build()
     );
 
+    public static final ConnectionType<LetterBuntingConnection> LETTER_BUNTING = register("letter_bunting",
+            () -> ConnectionType.Builder.create(LetterBuntingConnection::new).item(() -> FairyLightItems.LETTER_BUNTING).build()
+    );
+
     private ConnectionTypes() {
     }
 
