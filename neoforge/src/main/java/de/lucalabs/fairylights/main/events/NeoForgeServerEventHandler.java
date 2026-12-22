@@ -1,5 +1,10 @@
 package de.lucalabs.fairylights.main.events;
 
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.minecraft.server.level.ServerLevel;
+import de.lucalabs.fairylights.main.jingle.Jingles;
+import de.lucalabs.fairylights.main.jingle.JingleManager;
 import de.lucalabs.fairylights.Constants;
 import de.lucalabs.fairylights.main.entity.FenceFastenerEntity;
 import de.lucalabs.fairylights.main.net.FastenerSyncPayload;
@@ -34,6 +39,25 @@ public final class NeoForgeServerEventHandler {
         if (result != InteractionResult.PASS) {
             event.setCanceled(true);
             event.setCancellationResult(result);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAddReloadListeners(final AddServerReloadListenersEvent event) {
+        event.addListener(JingleManager.ID, JingleManager.INSTANCE);
+    }
+
+    @SubscribeEvent
+    public static void onStartLevelTick(final LevelTickEvent.Pre event) {
+        if (event.getLevel() instanceof final ServerLevel level) {
+            Jingles.startLevelTick(level);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEndLevelTick(final LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof final ServerLevel level) {
+            Jingles.endLevelTick(level);
         }
     }
 

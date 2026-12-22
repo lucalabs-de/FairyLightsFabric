@@ -4,6 +4,7 @@
   "package": "de.lucalabs.fairylights.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "NoteBlockMixin",
     "PlayerManagerMixin"
   ],
   "client": [

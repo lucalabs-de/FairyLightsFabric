@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.main.entity;
 
+import de.lucalabs.fairylights.main.jingle.Jingles;
 import de.lucalabs.fairylights.main.blocks.FairyLightBlocks;
 import de.lucalabs.fairylights.platform.Services;
 import de.lucalabs.fairylights.main.fastener.Fastener;
@@ -168,6 +169,9 @@ public final class FenceFastenerEntity extends HangingEntity {
     @Override
     public void tick() {
         this.getFastener().ifPresent(fastener -> {
+            if (this.level() instanceof final ServerLevel level) {
+                Jingles.offer(level, fastener);
+            }
             if (this.level() instanceof ServerLevel level && (fastener.hasNoConnections() || this.checkSurface())) {
                 this.dropItem(level, null);
                 this.remove(RemovalReason.DISCARDED);

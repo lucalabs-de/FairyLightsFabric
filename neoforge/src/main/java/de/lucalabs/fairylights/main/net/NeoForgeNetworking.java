@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.main.net;
 
+import de.lucalabs.fairylights.main.net.clientbound.JingleMessage;
 import de.lucalabs.fairylights.Constants;
 import de.lucalabs.fairylights.client.gui.LetteredConnectionEditor;
 import de.lucalabs.fairylights.main.net.clientbound.OpenEditLetteredConnectionScreenMessage;
@@ -32,6 +33,10 @@ public final class NeoForgeNetworking {
                 EditLetteredConnectionMessage.TYPE,
                 EditLetteredConnectionMessage.CODEC,
                 NeoForgeNetworking::handleEdit);
+        registrar.playToClient(
+                JingleMessage.TYPE,
+                JingleMessage.CODEC,
+                (message, context) -> JingleMessage.apply(message, context.player().level()));
         registrar.playToClient(
                 OpenEditLetteredConnectionScreenMessage.TYPE,
                 OpenEditLetteredConnectionScreenMessage.CODEC,

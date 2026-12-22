@@ -11,6 +11,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import de.lucalabs.fairylights.main.connection.HangingLightsConnection;
+import de.lucalabs.fairylights.main.fastener.accessor.BlockFastenerAccessor;
+import de.lucalabs.fairylights.main.jingle.JingleLibrary;
+import de.lucalabs.fairylights.main.jingle.Jingles;
+import java.util.stream.Stream;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -175,6 +182,34 @@ public final class FastenerBlock extends DirectionalBlock implements EntityBlock
             dropResources(state, world, pos, entity);
             world.removeBlock(pos, false);
         }
+    }
+
+    @Override
+    protected void tick(final BlockState state, final ServerLevel world, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(TRIGGERED)) {
+            hangingLights(world, pos)
+                    .filter(conn -> conn.canCurrentlyPlayAJingle() && conn.isDestination(new BlockFastenerAccessor(pos)))
+                    .findFirst()
+                    .ifPresent(conn -> Jingles.play(world, conn, JingleLibrary.RANDOM));
+        }
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
+        return true;
+    }
+
+    /** How far the jingle got. */
+    @Override
+    protected int getAnalogOutputSignal(final BlockState state, final Level world, final BlockPos pos, final Direction direction) {
+        return hangingLights(world, pos).mapToInt(conn -> (int) Math.ceil(conn.getJingleProgress() * 15)).max().orElse(0);
+    }
+
+    private static Stream<HangingLightsConnection> hangingLights(final Level world, final BlockPos pos) {
+        return world.getBlockEntity(pos) instanceof final FastenerBlockEntity entity
+                ? entity.getFastener().stream().flatMap(f -> f.getAllConnections().stream())
+                        .filter(HangingLightsConnection.class::isInstance).map(HangingLightsConnection.class::cast)
+                : Stream.empty();
     }
 
     public Vec3 getOffset(final Direction facing, final float offset) {

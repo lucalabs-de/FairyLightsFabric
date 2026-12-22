@@ -1,5 +1,7 @@
 package de.lucalabs.fairylights.main.blocks.entity;
 
+import net.minecraft.server.level.ServerLevel;
+import de.lucalabs.fairylights.main.jingle.Jingles;
 import de.lucalabs.fairylights.Constants;
 import de.lucalabs.fairylights.main.blocks.FairyLightBlocks;
 import de.lucalabs.fairylights.main.blocks.FastenerBlock;
@@ -29,6 +31,9 @@ public final class FastenerBlockEntity extends BlockEntity {
 
     public static void tick(Level world, BlockPos pos, BlockState state, FastenerBlockEntity be) {
         be.getFastener().ifPresent(fastener -> {
+            if (world instanceof final ServerLevel level) {
+                Jingles.offer(level, fastener);
+            }
             if (!world.isClientSide() && fastener.hasNoConnections()) {
                 world.removeBlock(pos, false);
             } else if (!world.isClientSide() && fastener.update()) {
@@ -80,7 +85,7 @@ public final class FastenerBlockEntity extends BlockEntity {
         this.getFastener().ifPresent(fastener -> fastener.setWorld(world));
     }
 
-    private Optional<Fastener<?>> getFastener() {
+    public Optional<Fastener<?>> getFastener() {
         return Services.COMPONENTS.maybeGet(this, Services.KEYS.FASTENER());
     }
 }

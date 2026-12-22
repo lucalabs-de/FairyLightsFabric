@@ -1,5 +1,12 @@
 package de.lucalabs.fairylights.client;
 
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import de.lucalabs.fairylights.client.tutorial.HangingLightsTutorial;
+import de.lucalabs.fairylights.client.gui.JingleOverlay;
+import de.lucalabs.fairylights.client.command.JinglerCommand;
 import de.lucalabs.fairylights.Constants;
 import de.lucalabs.fairylights.client.events.ClientEventHandler;
 import de.lucalabs.fairylights.client.items.StackTint;
@@ -33,6 +40,26 @@ public final class FairyLightsClient {
         event.registerBlockEntityRenderer(FairyLightBlockEntities.FASTENER, NeoForgeFastenerBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(FairyLightBlockEntities.LIGHT, LightBlockEntityRenderer::new);
         event.registerEntityRenderer(FairyLightEntities.FASTENER, FenceFastenerRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterGuiLayers(final RegisterGuiLayersEvent event) {
+        event.registerAboveAll(JingleOverlay.ID, JingleOverlay::extractRenderState);
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(final ClientTickEvent.Post event) {
+        HangingLightsTutorial.tick();
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(final RegisterClientCommandsEvent event) {
+        event.getDispatcher().register(JinglerCommand.create((source, text) -> source.sendSuccess(() -> text, false)));
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(final ClientPlayerNetworkEvent.LoggingOut event) {
+        JinglerCommand.closeAll();
     }
 
     @SubscribeEvent

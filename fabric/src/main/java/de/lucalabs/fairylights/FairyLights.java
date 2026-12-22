@@ -1,5 +1,11 @@
 package de.lucalabs.fairylights;
 
+import net.minecraft.server.packs.PackType;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import de.lucalabs.fairylights.main.net.clientbound.JingleMessage;
+import de.lucalabs.fairylights.main.jingle.Jingles;
+import de.lucalabs.fairylights.main.jingle.JingleManager;
 import de.lucalabs.fairylights.main.events.ServerEventHandler;
 import de.lucalabs.fairylights.main.net.clientbound.OpenEditLetteredConnectionScreenMessage;
 import de.lucalabs.fairylights.main.net.serverbound.EditLetteredConnectionMessage;
@@ -21,8 +27,13 @@ public class FairyLights implements ModInitializer {
 
         Common.init();
 
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(JingleManager.ID, JingleManager.INSTANCE);
+        ServerTickEvents.START_LEVEL_TICK.register(Jingles::startLevelTick);
+        ServerTickEvents.END_LEVEL_TICK.register(Jingles::endLevelTick);
+
         PayloadTypeRegistry.serverboundPlay().register(InteractionConnectionMessage.TYPE, InteractionConnectionMessage.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(EditLetteredConnectionMessage.TYPE, EditLetteredConnectionMessage.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(JingleMessage.TYPE, JingleMessage.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenEditLetteredConnectionScreenMessage.TYPE, OpenEditLetteredConnectionScreenMessage.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(EditLetteredConnectionMessage.TYPE,
                 (message, context) -> EditLetteredConnectionMessage.apply(message, context.player()));

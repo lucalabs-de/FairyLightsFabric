@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.platform;
 
+import java.nio.file.Path;
 import de.lucalabs.fairylights.platform.services.IPlatformHelper;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -42,6 +43,11 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(final BiFunction<BlockPos, BlockState, T> factory, final Block... blocks) {
         return FabricBlockEntityTypeBuilder.create(factory::apply, blocks).build();
+    }
+
+    @Override
+    public Path getConfigDirectory() {
+        return FabricLoader.getInstance().getConfigDir();
     }
 
     @Override

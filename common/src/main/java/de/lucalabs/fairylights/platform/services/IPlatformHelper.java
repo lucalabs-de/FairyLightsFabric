@@ -3,6 +3,7 @@ package de.lucalabs.fairylights.platform.services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import java.nio.file.Path;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -61,6 +62,8 @@ public interface IPlatformHelper {
      * @return The new, unregistered block entity type.
      */
     <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... blocks);
+
+    Path getConfigDirectory();
 
     /** Sends a payload from the server to one player. */
     void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);

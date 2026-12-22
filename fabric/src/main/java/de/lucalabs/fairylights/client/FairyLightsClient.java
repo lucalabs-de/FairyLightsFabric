@@ -1,5 +1,14 @@
 package de.lucalabs.fairylights.client;
 
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import de.lucalabs.fairylights.main.net.clientbound.JingleMessage;
+import de.lucalabs.fairylights.client.tutorial.HangingLightsTutorial;
+import de.lucalabs.fairylights.client.gui.JingleOverlay;
+import de.lucalabs.fairylights.client.command.JinglerCommand;
 import de.lucalabs.fairylights.main.blocks.entity.FairyLightBlockEntities;
 import de.lucalabs.fairylights.main.entity.FairyLightEntities;
 import de.lucalabs.fairylights.main.fastener.RegularBlockView;
@@ -68,6 +77,14 @@ public class FairyLightsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(OpenEditLetteredConnectionScreenMessage.TYPE,
                 (message, context) -> LetteredConnectionEditor.open(message));
+
+        ClientPlayNetworking.registerGlobalReceiver(JingleMessage.TYPE,
+                (message, context) -> JingleMessage.apply(message, context.player().level()));
+        HudElementRegistry.addLast(JingleOverlay.ID, JingleOverlay::extractRenderState);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> HangingLightsTutorial.tick());
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registries) ->
+                dispatcher.register(JinglerCommand.create(FabricClientCommandSource::sendFeedback)));
+        ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> JinglerCommand.closeAll());
 
         FabricModelLoader.register();
         StackTint.register();

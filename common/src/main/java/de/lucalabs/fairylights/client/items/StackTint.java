@@ -1,5 +1,7 @@
 package de.lucalabs.fairylights.client.items;
 
+import net.minecraft.util.Util;
+import de.lucalabs.fairylights.main.jingle.CalendarEvent;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -71,7 +73,7 @@ public record StackTint(Kind kind, int index) implements ItemTintSource {
             @Override
             int color(final ItemStack stack, final int index) {
                 final ItemStack light = patternStack(stack, index);
-                return light.isEmpty() ? HANGING_PATTERN_FALLBACK : animatedColor(light);
+                return light.isEmpty() ? blankLightColor(index) : animatedColor(light);
             }
         },
         TEXT("text") {
@@ -118,6 +120,16 @@ public record StackTint(Kind kind, int index) implements ItemTintSource {
                 color = next;
             }
             return StyledString.getColor(color);
+        }
+
+        private static int blankLightColor(final int index) {
+            if (CalendarEvent.CHRISTMAS.isOccurringNow()) {
+                return (index + Util.getMillis() / 2000) % 2 == 0 ? 0x7FCC19 : 0x993333;
+            }
+            if (CalendarEvent.HALLOWEEN.isOccurringNow()) {
+                return index % 2 == 0 ? 0x8932B8 : 0xF9801D;
+            }
+            return HANGING_PATTERN_FALLBACK;
         }
 
         private static int animatedColor(final ItemStack stack) {

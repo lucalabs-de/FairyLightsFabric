@@ -27,8 +27,15 @@ public record ConnectionReference(CompoundTag fastener, UUID connectionId) {
 
     /** The connection that carries a text, if this world still holds it. */
     public Optional<Connection> findLettered(final Level world) {
+        return this.find(world).filter(Lettered.class::isInstance);
+    }
+
+    public <C extends Connection> Optional<C> find(final Level world, final Class<C> type) {
+        return this.find(world).filter(type::isInstance).map(type::cast);
+    }
+
+    private Optional<Connection> find(final Level world) {
         return FastenerType.deserialize(this.fastener).get(world, false)
-                .flatMap(f -> f.get(this.connectionId))
-                .filter(Lettered.class::isInstance);
+                .flatMap(f -> f.get(this.connectionId));
     }
 }

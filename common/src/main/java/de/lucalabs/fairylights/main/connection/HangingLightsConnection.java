@@ -25,7 +25,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import de.lucalabs.fairylights.main.jingle.Jingle;
+import de.lucalabs.fairylights.main.jingle.JinglePlayer;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -47,6 +50,9 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
 
     private int lightUpdateIndex;
 
+    private JinglePlayer jinglePlayer = new JinglePlayer();
+    private boolean wasPlaying = false;
+
     public HangingLightsConnection(
             final ConnectionType<? extends HangingLightsConnection> type,
             final Level world,
@@ -56,6 +62,23 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
         super(type, world, fastenerOrigin, uuid);
         this.string = StringTypes.BLACK_STRING;
         this.pattern = new ArrayList<>();
+    }
+
+    @Nullable
+    public Jingle getPlayingJingle() {
+        return this.jinglePlayer.getJingle();
+    }
+
+    public void play(final Jingle jingle, final int lightOffset) {
+        this.jinglePlayer.play(jingle, lightOffset);
+    }
+
+    public boolean canCurrentlyPlayAJingle() {
+        return !this.jinglePlayer.isPlaying();
+    }
+
+    public float getJingleProgress() {
+        return this.jinglePlayer.getProgress();
     }
 
     public StringType getString() {
@@ -121,6 +144,13 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
 
     @Override
     public void onUpdate() {
+        this.jinglePlayer.tick(this.world, this.fastener.getConnectionPoint(), this.features, this.world.isClientSide());
+        final boolean playing = this.jinglePlayer.isPlaying();
+        if (playing || this.wasPlaying) {
+            this.updateNeighbors(this.fastener);
+            this.getDestination().get(this.world, false).ifPresent(this::updateNeighbors);
+        }
+        this.wasPlaying = playing;
         final boolean on = !this.isDynamic() && this.isOn;
         for (final Light<?> light : this.features) {
             light.tick(this.world, this.fastener.getConnectionPoint());
@@ -234,6 +264,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
     @Override
     public CompoundTag serialize() {
         final CompoundTag compound = super.serialize();
+        compound.put("jinglePlayer", this.jinglePlayer.serialize());
         compound.putBoolean("isOn", this.isOn);
         final ListTag litBlocks = new ListTag();
         for (final BlockPos litBlock : this.litBlocks) {
@@ -248,6 +279,9 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
     @Override
     public void deserialize(final CompoundTag compound) {
         super.deserialize(compound);
+        if (!this.jinglePlayer.isPlaying()) {
+            this.jinglePlayer.deserialize(compound.getCompoundOrEmpty("jinglePlayer"));
+        }
         this.isOn = compound.getBooleanOr("isOn", false);
         this.litBlocks.clear();
         final ListTag litBlocks = compound.getListOrEmpty("litBlocks");

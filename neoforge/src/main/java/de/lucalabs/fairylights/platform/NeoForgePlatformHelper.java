@@ -1,5 +1,7 @@
 package de.lucalabs.fairylights.platform;
 
+import net.neoforged.fml.loading.FMLPaths;
+import java.nio.file.Path;
 import de.lucalabs.fairylights.platform.services.IPlatformHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -53,6 +55,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(final BiFunction<BlockPos, BlockState, T> factory, final Block... blocks) {
         return new BlockEntityType<>(factory::apply, blocks);
+    }
+
+    @Override
+    public Path getConfigDirectory() {
+        return FMLPaths.CONFIGDIR.get();
     }
 
     @Override
