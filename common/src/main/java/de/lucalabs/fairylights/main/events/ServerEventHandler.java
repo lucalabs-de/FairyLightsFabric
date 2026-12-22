@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.main.events;
 
+import net.minecraft.world.phys.BlockHitResult;
 import de.lucalabs.fairylights.Constants;
 import de.lucalabs.fairylights.main.entity.FenceFastenerEntity;
 import de.lucalabs.fairylights.main.items.ConnectionItem;
@@ -24,10 +25,10 @@ public final class ServerEventHandler {
     private ServerEventHandler() {
     }
 
-    public static InteractionResult onRightClickBlock(Player player, Level world, InteractionHand hand, HitResult hitResult) {
+    public static InteractionResult onRightClickBlock(Player player, Level world, InteractionHand hand, BlockHitResult hitResult) {
         boolean shouldFail = false;
 
-        final BlockPos pos = new BlockPos((int) hitResult.getLocation().x, (int) hitResult.getLocation().y, (int) hitResult.getLocation().z);
+        final BlockPos pos = hitResult.getBlockPos();
         if (!(world.getBlockState(pos).getBlock() instanceof FenceBlock)) {
             return InteractionResult.PASS;
         }
